@@ -192,7 +192,7 @@ describe('me', () => {
         attributes: {
           displayName: 'SNOW John',
           mail: 'example@pcr.local',
-          memberOf: ['Parent-Admins', 'Audit'],
+          memberOf: ['Admins', 'Audit'],
         },
         username: 'user',
       },
@@ -335,7 +335,7 @@ describe('me', () => {
         attributes: {
           displayName: 'SNOW John',
           mail: 'example@pcr.local',
-          memberOf: ['Parent-Admins', 'Audit'],
+          memberOf: ['Admins', 'Audit'],
         },
         username: 'user',
       },
