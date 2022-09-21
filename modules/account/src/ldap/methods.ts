@@ -1,0 +1,161 @@
+import { Either, find, isLeft, Left, map, Maybe, propEq, Right, toArray, untilNotRight } from 'fputils';
+import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
+import { applyFunctionName, ILoggerWithTraceId } from 'logger';
+import { ILdapOptions } from '../interfaces';
+import { ILdapSDKConfig } from './interfaces';
+import { conditionally } from './tools';
+
+const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
+  const log = applyFunctionName('connect', logger);
+  return new Promise((resolve) => {
+    const client = ldap.createClient(options);
+
+    client.on('connect', () => {
+      log.debug(`ldap connected url: ${options.url}`);
+
+      resolve(Right(client));
+    });
+
+    client.on('timeout', (error) => {
+      log.error('ldap timeout', error);
+      resolve(Left(error));
+    });
+
+    client.on('connectTimeout', (error) => {
+      log.error('ldap connectTimeout', error);
+      resolve(Left(error));
+    });
+
+    client.on('error', async (error) => {
+      if (error.code !== 'ECONNRESET') {
+        log.error('ldap error', error);
+      }
+      await unbind(config, logger, client);
+
+      resolve(Left(error));
+    });
+  });
+};
+
+export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
+  return conditionally(
+    Array.isArray,
+    (urls: string[]) => untilNotRight(urls.map(() => connect(config, logger, options))),
+    () => connect(config, logger, options),
+  )(options.url as any);
+};
+
+export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
+  new Promise((resolve) => {
+    client.bind(username, password, (error) => {
+      if (error) {
+        logger.error('bind', 'ldap bind', error);
+        return resolve(Left(error));
+      }
+      resolve(Right(undefined));
+    });
+  });
+
+export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client): Promise<Maybe<void>> =>
+  new Promise((resolve) => {
+    const log = applyFunctionName('unbind', logger);
+    log.debug('ldap unbinding');
+
+    client.unbind((error) => {
+      if (error) {
+        log.error('ldap unbind error', error);
+        return resolve(Left(error));
+      }
+      log.debug('ldap unbinded');
+
+      return resolve(Right(undefined));
+    });
+  });
+
+export const search = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, base: string, options: SearchOptions): Promise<Either<Error, SearchEntry[]>> =>
+  new Promise((resolve) => {
+    const log = applyFunctionName('search', logger);
+
+    try {
+      client.search(base, options, (error, result) => {
+        if (error) {
+          log.error('ldap search', error);
+          return resolve(Left(error));
+        }
+
+        const searchList: SearchEntry[] = [];
+
+        result.on('searchEntry', (entry) => {
+          searchList.push(entry);
+        });
+
+        result.on('page', () => {
+          log.debug('LDAP page end on search results');
+        });
+
+        result.on('error', (err) => {
+          // LDAP_NO_SUCH_OBJECT
+          if (err.code === 32) {
+            return resolve(Right([]));
+          }
+          log.error('ldap search error', err);
+          return resolve(Left(err));
+        });
+
+        result.on('end', () => {
+          log.debug(`ldap search end, base: ${base}, results: ${searchList.length}`);
+          resolve(Right(searchList));
+        });
+      });
+    } catch (error) {
+      log.error(`ldap search catch error, base: ${base}`, error);
+      return resolve(Left(error));
+    }
+  });
+
+export const bindAndSearch = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, options: SearchOptions = {}): Promise<Either<Error, SearchEntry[]>> => {
+  const bindResult = await bind(config, logger, client, config.bindDN, config.bindPassword);
+  if (isLeft(bindResult)) {
+    logger.error('bindAndSearch', 'ldapService', bindResult.value);
+    return bindResult;
+  }
+
+  const results = await search(config, logger, client, config.suffix, options);
+  if (isLeft(results)) {
+    return Left(new Error(`Search error: ${results.value.message}`));
+  }
+  return results;
+};
+
+export const getAttributes = map<Attribute, AttributeJson>((raw) => JSON.parse(raw.toString()));
+
+export const getAttribute = <T>(type: keyof T, attributes: AttributeJson[]): AttributeJson['vals'] => {
+  const result = find(propEq('type', type), attributes);
+  return result ? result.vals : [];
+};
+
+export const getUserAttributes = (ldapAttributes: AttributeJson[], options?: SearchOptions): { [key: string]: AttributeJson['vals'] } => {
+  // when no attributes specified, return all attributes
+  if (options && !options.attributes) {
+    return ldapAttributes.reduce((acc, curr) => ({ ...acc, [curr.type]: curr.vals }), {});
+  }
+
+  return toArray(options?.attributes || []).reduce((acc, curr) => {
+    const attribute = getAttribute(curr, ldapAttributes);
+    if (attribute.length === 0) {
+      return acc;
+    }
+    return { ...acc, [curr]: attribute };
+  }, {});
+};
+
+export const searchResult = (entries: SearchEntry[]): Array<{ [key: string]: AttributeJson }> =>
+  entries.map((r) =>
+    getAttributes(r.attributes).reduce((acc, curr) => {
+      if (!curr.vals) return acc;
+      return { ...acc, [curr.type]: curr.vals };
+    }, {}),
+  );
+
+export const optionsWithPageLimit = (config: ILdapSDKConfig, options: ILdapOptions): SearchOptions =>
+  config?.searchPageSize ? { ...options, sizeLimit: config.searchPageSize, paged: true } : options;

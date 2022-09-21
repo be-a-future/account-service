@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["es2017"],
+    "outDir": "./build",
+    "rootDir": "./src",
+    "module": "commonjs",
+    "types": ["node", "jest"],
+    "useUnknownInCatchVariables": false,
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/__tests__/*"
+  ]
+}

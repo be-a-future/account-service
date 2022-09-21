@@ -1,0 +1,33 @@
+{
+  "name": "ldap-mock",
+  "version": "2.184.0",
+  "description": "",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
+  "author": "",
+  "license": "ISC",
+  "scripts": {
+    "build": "rimraf ./lib && tsc",
+    "start": "node ./lib/server.js",
+    "test": "jest",
+    "dev": "yarn build && NODE_ENV=development yarn start"
+  },
+  "dependencies": {
+    "environment-setup": "1.0.0",
+    "fputils": "^1.2.8",
+    "ldapjs": "^2.3.3",
+    "logger": "^2.184.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^27.4.1",
+    "@types/ldapjs": "^2.2.2",
+    "copyfiles": "^2.4.1",
+    "jest": "^27.5.1",
+    "rimraf": "^3.0.2",
+    "ts-jest": "^27.1.4",
+    "typescript": "4.5.4"
+  }
+}

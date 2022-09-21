@@ -1,0 +1,57 @@
+import express from 'express';
+import { Maybe } from 'fputils';
+import { SearchOptions } from 'ldapjs';
+import { IConfig as ILoggerConfig, ILoggerWithTraceId } from 'logger';
+import { ILdapSDK, ILdapSDKConfig } from './ldap';
+import { ITokenUtil } from './modules/token';
+import { IToken } from './modules/token/interfaces';
+
+export interface ITokenConfig {
+  secret: string;
+  expiresIn: string;
+}
+
+export interface IRefreshTokenConfig {
+  secret: string;
+  expiresIn: string;
+  cookieName: string;
+}
+
+export interface IConfig {
+  port: number;
+  usersAllowList?: string[];
+  groupsAllowList?: string[];
+  ldap: ILdapSDKConfig;
+  authToken: ITokenConfig;
+  refreshToken?: IRefreshTokenConfig;
+  admin?: {
+    username?: string;
+    password?: string;
+  };
+  logger: ILoggerConfig;
+  allowedOriginsList?: string[];
+}
+
+export type Attributes = { [key: string]: string[] };
+
+export interface IContext {
+  loggerWithTraceId: ILoggerWithTraceId;
+  request: express.Request;
+  user: Maybe<IUser>;
+  ldapSdk: ILdapSDK;
+  config: IConfig;
+  refreshToken?: IToken;
+  token: ITokenUtil;
+}
+
+export interface IUser {
+  username: string;
+  isAdmin?: boolean;
+  attributes?: { [key: string]: string[] };
+}
+
+export interface ILdapOptions {
+  filter: string;
+  scope?: SearchOptions['scope'];
+  attributes?: string[];
+}

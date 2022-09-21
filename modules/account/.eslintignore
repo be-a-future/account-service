@@ -1,0 +1,5 @@
+*.d.ts
+build
+lib
+tmp
+src/generated

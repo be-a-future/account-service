@@ -1,0 +1,21 @@
+{
+  "name": "account-ldap",
+  "version": "0.0.1",
+  "description": "",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "files": [
+    "build"
+  ],
+  "author": "flsy",
+  "license": "ISC",
+  "workspaces": [
+    "modules/*"
+  ],
+  "scripts": {
+    "build:account": "yarn workspace account build",
+    "build:logger": "yarn workspace logger build",
+    "build:ldap-mock": "yarn workspace ldap-mock build",
+    "build": "yarn build:logger && yarn build:ldap-mock && yarn build:account"
+  }
+}

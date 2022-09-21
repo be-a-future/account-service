@@ -1,0 +1,25 @@
+import fetch from 'node-fetch';
+import { close, config, start } from '../testHelpers';
+
+describe('health', () => {
+  it('should login as admin', async () => {
+    const app = await start(config);
+
+    const response = await fetch('http://0.0.0.0:3000', {
+      method: 'POST',
+      body: JSON.stringify({
+        query: `
+          query {
+            health
+          }
+        `,
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    await close(app);
+
+    expect(response.status).toEqual(200);
+    const parsed = await response.json();
+    expect(parsed.data).toEqual({ health: true });
+  });
+});
