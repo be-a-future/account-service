@@ -56,6 +56,8 @@ export const UserAttributes = objectType({
     t.string('whenChanged');
     t.string('whenCreated');
     t.string('sAMAccountName');
+    t.string('uid', { description: 'OpenLdap implementation of "username" attribute' });
+    t.string('dn', { description: 'OpenLdap implementation of "distinguishedName" attribute' });
   },
 });
 
