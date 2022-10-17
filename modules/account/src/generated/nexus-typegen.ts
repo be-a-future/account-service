@@ -83,12 +83,14 @@ export interface NexusGenObjects {
     department?: string | null; // String
     displayName?: string | null; // String
     distinguishedName?: string | null; // String
+    dn?: string | null; // String
     givenName?: string | null; // String
     lastLogon?: string | null; // String
     mail?: string | null; // String
     password?: string | null; // String
     sAMAccountName?: string | null; // String
     sn?: string | null; // String
+    uid?: string | null; // String
     userPrincipalName?: string | null; // String
     username?: string | null; // String
     whenChanged?: string | null; // String
@@ -147,6 +149,7 @@ export interface NexusGenFieldTypes {
     department: string | null; // String
     displayName: string | null; // String
     distinguishedName: string | null; // String
+    dn: string | null; // String
     givenName: string | null; // String
     lastLogon: string | null; // String
     mail: string | null; // String
@@ -154,6 +157,7 @@ export interface NexusGenFieldTypes {
     password: string | null; // String
     sAMAccountName: string | null; // String
     sn: string | null; // String
+    uid: string | null; // String
     userPrincipalName: string | null; // String
     username: string | null; // String
     whenChanged: string | null; // String
@@ -199,6 +203,7 @@ export interface NexusGenFieldTypeNames {
     department: 'String'
     displayName: 'String'
     distinguishedName: 'String'
+    dn: 'String'
     givenName: 'String'
     lastLogon: 'String'
     mail: 'String'
@@ -206,6 +211,7 @@ export interface NexusGenFieldTypeNames {
     password: 'String'
     sAMAccountName: 'String'
     sn: 'String'
+    uid: 'String'
     userPrincipalName: 'String'
     username: 'String'
     whenChanged: 'String'

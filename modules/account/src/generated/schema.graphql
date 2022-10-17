@@ -80,6 +80,9 @@ type UserAttributes {
   department: String
   displayName: String
   distinguishedName: String
+
+  """OpenLdap implementation of "distinguishedName" attribute"""
+  dn: String
   givenName: String
   lastLogon: String
   mail: String
@@ -87,6 +90,9 @@ type UserAttributes {
   password: String
   sAMAccountName: String
   sn: String
+
+  """OpenLdap implementation of "username" attribute"""
+  uid: String
   userPrincipalName: String
   username: String
   whenChanged: String
