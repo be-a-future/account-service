@@ -15,6 +15,83 @@ This repo contains 2 services:
 2. Start and build in Docker: run `docker-compose up --build` in root repository
 3. open web browser on url: `http://localhost:6010/`. You will be redirected to Apollo GraphQl Sandbox to write your first queries
 
+# Docker image
+
+How to pull docker image from Github and login to `ghcr.io`.
+
+1. Create access token for Github packages: [https://github.com/settings/tokens/new?scopes=write:packages](https://github.com/settings/tokens/new?scopes=write:packages)
+2. In your terminal riun commands: 
+ ```shell
+export CR_PAT=YOUR_TOKEN
+echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
+```
+3. Then you can download this Docker image service from Github packages with command: 
+```shell
+docker pull ghcr.io/flsy/account:2022-10-14-3251118045
+```
+
+
+# Docker-compose
+Example of docker-compose.yml:
+```
+version: '3.1'
+
+services:
+  openldap:
+    image: osixia/openldap
+    domainname: "example.com"
+    hostname: "example.com"
+    environment:
+      - LDAP_ORGANISATION=TEST
+      - LDAP_DOMAIN=example.com
+      - LDAP_ADMIN_PASSWORD=adminPassword
+      - LDAP_BASE_DN=DC=example,DC=com
+      - LDAP_REMOVE_CONFIG_AFTER_SETUP=false
+    volumes:
+      - ./volumes/ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom
+    ports:
+      - "389:389"
+      
+  account:
+    image: ghcr.io/flsy/account:2022-10-14-3251118045
+    container_name: account
+    ports:
+      - "6010:6010"
+    environment:
+      - PORT=6010
+      - LDAP_LOGIN_TIMEOUT=2000
+      - LDAP_LOGIN_CONNECTION_TIMEOUT=10000
+      - LDAP_SEARCH_TIMEOUT=10000
+      - LDAP_SEARCH_CONNECTION_TIMEOUT=40000
+
+      - HOSTNAME=docker-compose
+      - ENVIRONMENT=development-docker
+
+      - AUTH_TOKEN_SECRET=your_auth_token_secret
+      - AUTH_TOKEN_EXPIRES_IN=10h
+      - REFRESH_TOKEN_SECRET=your_refresh_token_secret
+      - REFRESH_TOKEN_EXPIRES_IN=24h
+      - REFRESH_TOKEN_COOKIE_NAME=refreshToken
+
+      - ALLOWED_ORIGIN_LIST=https://studio.apollographql.com,http://localhost:3000
+
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=SuperStrongAdminPassword123!
+
+      - LDAP_URL=ldap://openldap
+      - LDAP_BIND_DN=cn=admin,dc=example,dc=com
+      - LDAP_BIND_PASSWORD=adminPassword
+      - LDAP_SUFFIX=DC=example,DC=com
+      - LDAP_USERS_BASE_DN=CN=Users,DC=example,DC=com
+
+      - LOGGER_LEVEL=info
+      - LOGGER_SERVICE_NAME=account
+      - LOGGER_ENABLE_CONSOLE=true
+    volumes:
+      - ./volumes/logs:/var/log/echo
+```
+
+
 # Environment Variables
 
 ## Account Service
