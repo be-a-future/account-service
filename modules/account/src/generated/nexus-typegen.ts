@@ -87,6 +87,7 @@ export interface NexusGenObjects {
     givenName?: string | null; // String
     lastLogon?: string | null; // String
     mail?: string | null; // String
+    memberUid?: string | null; // String
     password?: string | null; // String
     sAMAccountName?: string | null; // String
     sn?: string | null; // String
@@ -154,6 +155,7 @@ export interface NexusGenFieldTypes {
     lastLogon: string | null; // String
     mail: string | null; // String
     memberOf: string[] | null; // [String!]
+    memberUid: string | null; // String
     password: string | null; // String
     sAMAccountName: string | null; // String
     sn: string | null; // String
@@ -208,6 +210,7 @@ export interface NexusGenFieldTypeNames {
     lastLogon: 'String'
     mail: 'String'
     memberOf: 'String'
+    memberUid: 'String'
     password: 'String'
     sAMAccountName: 'String'
     sn: 'String'

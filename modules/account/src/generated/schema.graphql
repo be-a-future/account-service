@@ -87,6 +87,9 @@ type UserAttributes {
   lastLogon: String
   mail: String
   memberOf(postProcess: MemberOfPostProcessInput): [String!]
+
+  """Members of a group"""
+  memberUid: String
   password: String
   sAMAccountName: String
   sn: String
