@@ -154,7 +154,7 @@ describe('me', () => {
 
   it('should login and verify user info', async () => {
     const app = await start(config);
-    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, mail: 'example@pcr.local' }]);
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, mail: 'example@example.local' }]);
 
     const loginResponse = await loginQuery(ldapUser.username, ldapUser.password);
     const login = await loginResponse.json();
@@ -191,7 +191,7 @@ describe('me', () => {
       me: {
         attributes: {
           displayName: 'SNOW John',
-          mail: 'example@pcr.local',
+          mail: 'example@example.local',
           memberOf: ['Admins', 'Audit'],
         },
         username: 'user',
@@ -297,7 +297,7 @@ describe('me', () => {
 
   it('should return user info when user has group in group allow list', async () => {
     const app = await start({ ...config, groupsAllowList: ['a', 'b', 'Audit', 'c'] });
-    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, mail: 'example@pcr.local' }]);
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, mail: 'example@example.local' }]);
 
     const loginResponse = await loginQuery(ldapUser.username, ldapUser.password);
     const login = await loginResponse.json();
@@ -334,7 +334,7 @@ describe('me', () => {
       me: {
         attributes: {
           displayName: 'SNOW John',
-          mail: 'example@pcr.local',
+          mail: 'example@example.local',
           memberOf: ['Admins', 'Audit'],
         },
         username: 'user',

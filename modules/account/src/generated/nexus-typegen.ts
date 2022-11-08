@@ -29,6 +29,9 @@ export interface NexusGenInputs {
     beautify?: boolean | null; // Boolean
     filter?: string | null; // String
   }
+  MemberUidPostProcessInput: { // input type
+    beautify?: boolean | null; // Boolean
+  }
   PostProcessInput: { // input type
     memberOf?: NexusGenInputs['memberOf'] | null; // memberOf
   }
@@ -65,7 +68,6 @@ export interface NexusGenObjects {
     messageLocal: string; // String!
   }
   LoginSuccess: { // root type
-    accessToken: NexusGenRootTypes['AccessToken']; // AccessToken!
     attributes?: NexusGenRootTypes['UserAttributes'] | null; // UserAttributes
     isAdmin?: boolean | null; // Boolean
     username: string; // String!
@@ -79,24 +81,7 @@ export interface NexusGenObjects {
     isAdmin?: boolean | null; // Boolean
     username: string; // String!
   }
-  UserAttributes: { // root type
-    department?: string | null; // String
-    displayName?: string | null; // String
-    distinguishedName?: string | null; // String
-    dn?: string | null; // String
-    givenName?: string | null; // String
-    lastLogon?: string | null; // String
-    mail?: string | null; // String
-    memberUid?: string | null; // String
-    password?: string | null; // String
-    sAMAccountName?: string | null; // String
-    sn?: string | null; // String
-    uid?: string | null; // String
-    userPrincipalName?: string | null; // String
-    username?: string | null; // String
-    whenChanged?: string | null; // String
-    whenCreated?: string | null; // String
-  }
+  UserAttributes: {};
   UserGroups: { // root type
     groups: string[]; // [String!]!
   }
@@ -155,7 +140,7 @@ export interface NexusGenFieldTypes {
     lastLogon: string | null; // String
     mail: string | null; // String
     memberOf: string[] | null; // [String!]
-    memberUid: string | null; // String
+    memberUid: string[] | null; // [String!]
     password: string | null; // String
     sAMAccountName: string | null; // String
     sn: string | null; // String
@@ -241,6 +226,9 @@ export interface NexusGenArgTypes {
   UserAttributes: {
     memberOf: { // args
       postProcess?: NexusGenInputs['MemberOfPostProcessInput'] | null; // MemberOfPostProcessInput
+    }
+    memberUid: { // args
+      postProcess?: NexusGenInputs['MemberUidPostProcessInput'] | null; // MemberUidPostProcessInput
     }
   }
 }

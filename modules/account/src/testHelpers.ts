@@ -24,6 +24,7 @@ interface ILdapMockUser {
   logonWorkstation?: boolean;
   pwdReset?: boolean;
   mail?: string;
+  memberUid?: string[];
 }
 
 export const start = (config: IConfig): Promise<http.Server> => server(config);
@@ -154,6 +155,7 @@ export const loginQuery = async (username: string, password: string, attributes 
           attributes {
             displayName
             distinguishedName
+            memberUid
           }
         }
         ... on AccountError {

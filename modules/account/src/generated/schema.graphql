@@ -40,6 +40,10 @@ input MemberOfPostProcessInput {
   filter: String
 }
 
+input MemberUidPostProcessInput {
+  beautify: Boolean
+}
+
 input PostProcessInput {
   memberOf: memberOf
 }
@@ -89,7 +93,7 @@ type UserAttributes {
   memberOf(postProcess: MemberOfPostProcessInput): [String!]
 
   """Members of a group"""
-  memberUid: String
+  memberUid(postProcess: MemberUidPostProcessInput): [String!]
   password: String
   sAMAccountName: String
   sn: String

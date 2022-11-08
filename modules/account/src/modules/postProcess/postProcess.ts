@@ -1,23 +1,7 @@
-import { head } from 'fputils';
 import { ILoggerWithTraceId } from 'logger';
 import { Attributes } from '../../interfaces';
 import { notEmpty } from '../../utils';
 import { IPostProcess } from './interfaces';
-
-const isMemberOf = (key: string): boolean => key === 'memberOf';
-const getAttribute = (key: string, attribute: string[]): string | string[] => (isMemberOf(key) ? attribute : (head(attribute) as string));
-
-export const mapAttributes = (attributes: object) =>
-  Object.entries(attributes).reduce((all, [key, attribute]) => {
-    try {
-      if (Array.isArray(attribute)) {
-        return { ...all, [key]: getAttribute(key, attribute) };
-      }
-      return { ...all, [key]: attribute };
-    } catch (e) {
-      return all;
-    }
-  }, {});
 
 export const contains =
   (property: string) =>
@@ -46,7 +30,7 @@ export const getGroups = (logger: ILoggerWithTraceId, values: string[]): string[
   }
 };
 
-const replaceAttributes = (logger: ILoggerWithTraceId, postProcess: IPostProcess, attributes: Attributes) => {
+export const doPostProcess = (logger: ILoggerWithTraceId, attributes: Attributes, postProcess: IPostProcess): Attributes => {
   let result = attributes;
   if (postProcess?.memberOf && attributes.memberOf) {
     const { filter, beautify } = postProcess.memberOf;
@@ -58,12 +42,4 @@ const replaceAttributes = (logger: ILoggerWithTraceId, postProcess: IPostProcess
     }
   }
   return result;
-};
-
-export const doPostProcess = (logger: ILoggerWithTraceId, attributes: Attributes, postProcess?: IPostProcess): Attributes => {
-  let result = attributes;
-  if (postProcess) {
-    result = replaceAttributes(logger, postProcess, result);
-  }
-  return mapAttributes(result);
 };

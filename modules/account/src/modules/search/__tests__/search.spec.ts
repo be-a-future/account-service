@@ -11,11 +11,12 @@ const searchQuery = async (variables: object) => {
     },
     body: JSON.stringify({
       variables,
-      query: `query Search($search: SearchInput!, $postProcess: MemberOfPostProcessInput) {
+      query: `query Search($search: SearchInput!, $postProcess: MemberOfPostProcessInput, $memberUidPostProcess: MemberUidPostProcessInput) {
             search(search: $search) {
               ... on SearchSuccess {
                 __typename
                 result {
+                  memberUid(postProcess: $memberUidPostProcess)
                   displayName
                   username
                   distinguishedName
@@ -313,6 +314,7 @@ describe('search', () => {
         sn: 'Snow',
         userPrincipalName: 'user@example.com',
         username: 'user',
+        memberUid: null,
       },
     ]);
   });
@@ -346,6 +348,7 @@ describe('search', () => {
         sn: 'Snow',
         userPrincipalName: 'user@example.com',
         username: 'user',
+        memberUid: null,
       },
     ]);
   });
@@ -393,6 +396,7 @@ describe('search', () => {
         sn: 'Snow',
         userPrincipalName: 'user@example.com',
         username: 'user',
+        memberUid: null,
       },
       {
         displayName: 'STARK Arya',
@@ -403,6 +407,56 @@ describe('search', () => {
         sn: 'Stark',
         userPrincipalName: 'user2@example.com',
         username: 'user2',
+        memberUid: null,
+      },
+    ]);
+  });
+
+  it('should find user with beautified memberUid', async () => {
+    const app = await start(config);
+
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [
+      {
+        password: 'password',
+        username: 'user',
+        givenName: 'Arya',
+        sn: 'Stark',
+        displayName: 'STARK Arya',
+        memberOf: ['CN=Admins,CN=Groups,DC=example,DC=com', 'CN=Audit,CN=Groups,DC=example,DC=com'],
+        memberUid: ['CN=Admins,CN=Groups,DC=example,DC=com', 'CN=Audit,CN=Groups,DC=example,DC=com'],
+        userPrincipalName: 'user2@example.com',
+        distinguishedName: 'CN=Stark Arya,CN=Users,DC=example,DC=com',
+      },
+    ]);
+
+    const response = await searchQuery({
+      search: {
+        filter: '(&(objectCategory=person)(objectClass=user)(sAMAccountName=user))',
+        scope: 'sub',
+      },
+      memberUidPostProcess: { beautify: true },
+    });
+
+    await close(app);
+    await ldapServer.close();
+
+    expect(response.status).toEqual(200);
+
+    const parsed = await response.json();
+    expect(parsed.errors).toEqual(undefined);
+    expect(parsed.data.search.__typename).toEqual('SearchSuccess');
+    expect(parsed.data.search.message).toEqual(undefined);
+    expect(parsed.data.search.result).toEqual([
+      {
+        displayName: 'STARK Arya',
+        distinguishedName: 'CN=Arya Stark,CN=Users,DC=example,DC=com',
+        givenName: 'Arya',
+        memberOf: ['CN=Admins,CN=Groups,DC=example,DC=com', 'CN=Audit,CN=Groups,DC=example,DC=com'],
+        memberUid: ['Admins', 'Audit'],
+        password: 'password',
+        sn: 'Stark',
+        userPrincipalName: 'user2@example.com',
+        username: 'user',
       },
     ]);
   });

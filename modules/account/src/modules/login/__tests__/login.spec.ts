@@ -204,9 +204,9 @@ describe('login', () => {
 
   it('should success to login when user is in allow list', async () => {
     const app = await start({ ...config, usersAllowList: ['arya', 'john', ldapUser.username] });
-    const ldapServer = await ldapServerMock(1234, ldapConfig, [ldapUser]);
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, memberUid: ['randomUid'] }]);
 
-    const response = await loginQuery(ldapUser.username, ldapUser.password);
+    const response = await loginQuery(ldapUser.username, ldapUser.password, ['displayName', 'memberOf', 'distinguishedName', 'memberUid']);
 
     await close(app);
     await ldapServer.close();
@@ -219,6 +219,7 @@ describe('login', () => {
         displayName: 'SNOW John',
         distinguishedName: 'CN=John Snow,CN=Users,DC=example,DC=com',
         memberOf: ['Admins', 'Audit'],
+        memberUid: ['randomUid'],
       },
       username: ldapUser.username,
     });
