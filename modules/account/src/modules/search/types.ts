@@ -1,10 +1,12 @@
 import { Nullable } from 'fputils';
 import { inputObjectType, objectType, unionType } from 'nexus';
+import path from 'path';
 import { ScopeEnum } from '../../types';
 import { notEmpty } from '../../utils';
 import { isAccountError } from '../accountError/tools';
 import { AccountError } from '../accountError/types';
 import { beautifyGroup, contains, getGroups } from '../postProcess/postProcess';
+import { IUserAttributes } from './interfaces';
 
 export const SearchInput = inputObjectType({
   name: 'SearchInput',
@@ -22,10 +24,10 @@ export const MemberOfPostProcessInput = inputObjectType({
   },
 });
 
-const isString = (value: Nullable<string | string[]>): value is string => typeof value === 'string';
+const isString = (value?: Nullable<string | string[]>): value is string => typeof value === 'string';
 const mapToString =
-  <T extends Record<string, Nullable<string | string[]>>>(prop: string) =>
-  (root: T): Nullable<string> => {
+  (prop: keyof IUserAttributes) =>
+  (root: IUserAttributes): Nullable<string> => {
     const exist = root[prop];
     if (isString(exist)) {
       return exist;
@@ -38,6 +40,10 @@ const mapToString =
 
 export const UserAttributes = objectType({
   name: 'UserAttributes',
+  sourceType: {
+    module: path.join(__dirname, 'interfaces.ts'),
+    export: 'IUserAttributes',
+  },
   definition(t) {
     t.string('displayName', { resolve: mapToString('displayName') });
     t.string('distinguishedName', { resolve: mapToString('distinguishedName') });
@@ -45,19 +51,23 @@ export const UserAttributes = objectType({
     t.list.nonNull.string('memberOf', {
       args: { postProcess: MemberOfPostProcessInput },
       resolve: (parent, args, context) => {
-        let result = (parent as { memberOf: string[] }).memberOf;
+        let memberOf = parent.memberOf;
+        if (!memberOf) {
+          return null;
+        }
+
         const filter = args.postProcess?.filter;
         const beautify = args.postProcess?.beautify;
 
         if (filter) {
-          result = result.filter(contains(filter));
+          memberOf = memberOf.filter(contains(filter));
         }
 
         if (beautify) {
-          result = getGroups(context.loggerWithTraceId, result);
+          memberOf = getGroups(context.loggerWithTraceId, memberOf);
         }
 
-        return result;
+        return memberOf;
       },
     });
     t.string('password', { resolve: mapToString('password') });
@@ -82,8 +92,10 @@ export const UserAttributes = objectType({
           },
         }),
       },
-      resolve: (root, args): string[] => {
-        const parent = root as { memberUid: string[] };
+      resolve: (parent, args) => {
+        if (!parent.memberUid) {
+          return null;
+        }
         if (args?.postProcess?.beautify) {
           return parent.memberUid.map(beautifyGroup).filter(notEmpty);
         }

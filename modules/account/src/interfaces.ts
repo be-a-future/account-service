@@ -3,6 +3,7 @@ import { Maybe } from 'fputils';
 import { SearchOptions } from 'ldapjs';
 import { IConfig as ILoggerConfig, ILoggerWithTraceId } from 'logger';
 import { ILdapSDK, ILdapSDKConfig } from './ldap';
+import { IUserAttributes } from './modules/search/interfaces';
 import { ITokenUtil } from './modules/token';
 import { IToken } from './modules/token/interfaces';
 
@@ -47,7 +48,7 @@ export interface IContext {
 export interface IUser {
   username: string;
   isAdmin?: boolean;
-  attributes?: { [key: string]: string[] };
+  attributes?: IUserAttributes;
 }
 
 export interface ILdapOptions {

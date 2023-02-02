@@ -13,7 +13,7 @@ interface ILdapMockUser {
   givenName: string;
   sn: string;
   displayName: string;
-  memberOf: string[];
+  memberOf?: string[];
   userPrincipalName: string;
   distinguishedName: string;
   passwordExpired?: boolean;

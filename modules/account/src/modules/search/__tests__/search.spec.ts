@@ -353,6 +353,41 @@ describe('search', () => {
     ]);
   });
 
+  it('should successfully find user who has memberOf undefined and return null in memberOf', async () => {
+    const app = await start(config);
+
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, memberOf: undefined }]);
+    const response = await searchQuery({
+      search: {
+        filter: '(&(objectClass=user)(sAMAccountName=use*))',
+        scope: 'sub',
+      },
+      postProcess: { filter: '-', beautify: true },
+    });
+
+    await close(app);
+    await ldapServer.close();
+
+    expect(response.status).toEqual(200);
+
+    const parsed = await response.json();
+    expect(parsed.errors).toEqual(undefined);
+    expect(parsed.data.search.message).toEqual(undefined);
+    expect(parsed.data.search.result).toEqual([
+      {
+        displayName: 'SNOW John',
+        distinguishedName: 'CN=John Snow,CN=Users,DC=example,DC=com',
+        givenName: 'John',
+        memberOf: null,
+        password: 'password',
+        sn: 'Snow',
+        userPrincipalName: 'user@example.com',
+        username: 'user',
+        memberUid: null,
+      },
+    ]);
+  });
+
   it('should find more users', async () => {
     const app = await start(config);
 

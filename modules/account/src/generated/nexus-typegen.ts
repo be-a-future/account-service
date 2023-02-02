@@ -5,6 +5,7 @@
 
 
 import type { IContext } from "./../interfaces"
+import type { IUserAttributes } from "./../modules/search/interfaces"
 
 
 
@@ -81,7 +82,7 @@ export interface NexusGenObjects {
     isAdmin?: boolean | null; // Boolean
     username: string; // String!
   }
-  UserAttributes: {};
+  UserAttributes: IUserAttributes;
   UserGroups: { // root type
     groups: string[]; // [String!]!
   }
