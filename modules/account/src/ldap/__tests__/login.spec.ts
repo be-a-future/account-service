@@ -1,7 +1,7 @@
+import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { isLeft, isRight } from 'fputils';
 import { IServerConfig, serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
-import { applyTraceId, loggerMocked } from 'logger';
 import { IConfig } from '../../interfaces';
 import { toAccountError } from '../../modules/accountError/tools';
 import { config } from '../../testHelpers';

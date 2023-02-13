@@ -1,6 +1,6 @@
+import { applyFunctionName, applyTraceId, ILogger, ILoggerWithTraceId } from '@falsy/logger';
 import { Request, Response } from 'express';
 import { isLeft, Left, Maybe, Right } from 'fputils';
-import { applyFunctionName, applyTraceId, ILogger, ILoggerWithTraceId } from 'logger';
 import { IConfig, IRefreshTokenConfig } from '../../interfaces';
 import { tokenUtils } from './index';
 import { IToken } from './interfaces';

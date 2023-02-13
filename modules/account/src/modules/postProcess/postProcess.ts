@@ -1,4 +1,4 @@
-import { ILoggerWithTraceId } from 'logger';
+import { ILoggerWithTraceId } from '@falsy/logger';
 import { Attributes } from '../../interfaces';
 import { notEmpty } from '../../utils';
 import { IPostProcess } from './interfaces';

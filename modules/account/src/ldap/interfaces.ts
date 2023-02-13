@@ -1,5 +1,5 @@
+import { ILoggerWithTraceId } from '@falsy/logger';
 import { Maybe } from 'fputils';
-import { ILoggerWithTraceId } from 'logger';
 import { ILdapOptions } from '../interfaces';
 
 export interface ILdapSDK {

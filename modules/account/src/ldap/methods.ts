@@ -1,6 +1,6 @@
+import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
 import { Either, find, isLeft, Left, map, Maybe, propEq, Right, toArray, untilNotRight } from 'fputils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
-import { applyFunctionName, ILoggerWithTraceId } from 'logger';
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 import { conditionally } from './tools';

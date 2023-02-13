@@ -1,6 +1,6 @@
+import { applyFunctionName, ILoggerWithTraceIdAndFunctionName } from '@falsy/logger';
 import crypto from 'crypto';
 import { curry, IRight, Left, Maybe, Optional, Right } from 'fputils';
-import { applyFunctionName, ILoggerWithTraceIdAndFunctionName } from 'logger';
 import { IConfig, IContext, ILdapOptions, IUser } from './interfaces';
 
 export const getLdapFilter = (username: string, filter?: ILdapOptions['filter']): string | undefined => filter && filter.split('{0}').join(username);

@@ -1,6 +1,6 @@
+import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { isRight } from 'fputils';
 import { serverMock } from 'ldap-mock';
-import { applyTraceId, loggerMocked } from 'logger';
 import { config } from '../../testHelpers';
 import activeDirectoryClient from '../sdk';
 import { clientMockSettings, optionsMock, user } from './mocks';

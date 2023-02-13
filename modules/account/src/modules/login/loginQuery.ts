@@ -1,5 +1,5 @@
+import { applyFunctionName } from '@falsy/logger';
 import { isLeft, Optional } from 'fputils';
-import { applyFunctionName } from 'logger';
 import { nonNull, queryField } from 'nexus';
 import { ILdapOptions } from '../../interfaces';
 import { toAccountError } from '../accountError/tools';

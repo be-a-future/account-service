@@ -1,3 +1,4 @@
+import { applyFunctionName, applyTraceId, getLogger } from '@falsy/logger';
 import { createTerminus } from '@godaddy/terminus';
 import { ApolloServerPluginDrainHttpServer } from 'apollo-server-core';
 import { ApolloServer, CorsOptions } from 'apollo-server-express';
@@ -7,7 +8,6 @@ import cors from 'cors';
 import express from 'express';
 import { pipe } from 'fputils';
 import http from 'http';
-import { applyFunctionName, applyTraceId, getLogger } from 'logger';
 import { setRefreshToken } from './apolloPlugins';
 import { IConfig, IContext } from './interfaces';
 import sdk from './ldap';

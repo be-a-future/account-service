@@ -1,6 +1,6 @@
+import { applyFunctionName } from '@falsy/logger';
 import { AuthenticationError } from 'apollo-server-core';
 import { isLeft } from 'fputils';
-import { applyFunctionName } from 'logger';
 import { objectType, queryField } from 'nexus';
 import { IContext, IUser } from '../../interfaces';
 import { hasUserAllowedGroup } from '../../ldap/allowGroups';

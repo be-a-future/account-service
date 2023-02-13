@@ -1,5 +1,5 @@
+import { applyFunctionName } from '@falsy/logger';
 import { isLeft } from 'fputils';
-import { applyFunctionName } from 'logger';
 import { inputObjectType, objectType, unionType } from 'nexus';
 import { IUser } from '../../interfaces';
 import { ScopeEnum } from '../../types';

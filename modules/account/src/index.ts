@@ -57,6 +57,7 @@ const config: IConfig = {
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     level: env.string('LOGGER_LOG_LEVEL'),
     buildVersion: env.string('BUILD_NUMBER'),
+    environment: env.stringRequired('ENVIRONMENT'),
   },
   allowedOriginsList: pipeCond(env.string('ALLOWED_ORIGIN_LIST'), toList),
 };

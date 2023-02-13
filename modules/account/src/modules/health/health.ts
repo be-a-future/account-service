@@ -1,4 +1,4 @@
-import { applyFunctionName } from 'logger';
+import { applyFunctionName } from '@falsy/logger';
 import { queryField } from 'nexus';
 import { IContext } from '../../interfaces';
 

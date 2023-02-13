@@ -1,5 +1,5 @@
+import { applyFunctionName } from '@falsy/logger';
 import { either, Left, Maybe, Right } from 'fputils';
-import { applyFunctionName } from 'logger';
 import { Attributes, IContext, ILdapOptions } from '../../interfaces';
 import { IPostProcess } from '../postProcess/interfaces';
 import { doPostProcess } from '../postProcess/postProcess';

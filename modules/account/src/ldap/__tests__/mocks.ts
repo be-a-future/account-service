@@ -1,5 +1,5 @@
+import { loggerMocked } from '@falsy/logger';
 import { IServerConfig } from 'ldap-mock';
-import { loggerMocked } from 'logger';
 import { ILdapOptions } from '../../interfaces';
 import { ILdapSDKConfig } from '../interfaces';
 

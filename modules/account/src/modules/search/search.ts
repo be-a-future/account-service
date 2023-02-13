@@ -1,6 +1,6 @@
+import { applyFunctionName } from '@falsy/logger';
 import { AuthenticationError } from 'apollo-server-core';
 import { isLeft } from 'fputils';
-import { applyFunctionName } from 'logger';
 import { nonNull, queryField } from 'nexus';
 import { Attributes, ILdapOptions } from '../../interfaces';
 import { toAccountError } from '../accountError/tools';

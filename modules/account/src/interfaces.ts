@@ -1,7 +1,7 @@
+import { IConfig as ILoggerConfig, ILoggerWithTraceId } from '@falsy/logger';
 import express from 'express';
 import { Maybe } from 'fputils';
 import { SearchOptions } from 'ldapjs';
-import { IConfig as ILoggerConfig, ILoggerWithTraceId } from 'logger';
 import { ILdapSDK, ILdapSDKConfig } from './ldap';
 import { IUserAttributes } from './modules/search/interfaces';
 import { ITokenUtil } from './modules/token';

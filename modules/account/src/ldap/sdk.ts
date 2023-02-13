@@ -1,6 +1,6 @@
+import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
 import { head, isLeft, Left, Maybe, Nullable, Optional, Right } from 'fputils';
 import { Client } from 'ldapjs';
-import { applyFunctionName, ILoggerWithTraceId } from 'logger';
 import { IConfig, ILdapOptions } from '../interfaces';
 import { hasUserAllowedGroup } from './allowGroups';
 import { ILdapSDK, ILdapSDKConfig } from './interfaces';
