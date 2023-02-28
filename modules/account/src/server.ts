@@ -14,6 +14,7 @@ import sdk from './ldap';
 import { tokenUtils } from './modules/token';
 import { refreshToken } from './modules/token/refreshToken';
 import { schema } from './schema';
+import { anonymize } from './utils';
 
 const server = async (config: IConfig): Promise<http.Server> => {
   const logger = getLogger(config.logger);
@@ -68,7 +69,15 @@ const server = async (config: IConfig): Promise<http.Server> => {
       const loggerWithTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
       const token = tokenUtils();
 
-      return { config, ldapSdk: sdk(config), loggerWithTraceId, request: req, user: token.verifyToken(config.authToken.secret, req.header('Authorization')), token };
+      return {
+        config,
+        ldapSdk: sdk(config),
+        loggerWithTraceId,
+        request: req,
+        user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
+        token,
+        anonymize: anonymize(config),
+      };
     },
   });
 

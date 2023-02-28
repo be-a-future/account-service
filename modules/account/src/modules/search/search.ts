@@ -26,11 +26,11 @@ export const SearchQuery = queryField('search', {
 
     if (isLeft(result)) {
       const error = toAccountError(result.value, 'Vyhledání uživatele se nezdařilo');
-      logger.error(`Failed to search user with options: ${JSON.stringify({ options })}`, new Error(error.message));
+      logger.error(context.anonymize(`Failed to search user with options: ${JSON.stringify({ options })}`, 'Failed to search user'), new Error(error.message));
       return error;
     }
 
-    logger.info(`Search user succeeded. ${JSON.stringify(result.value)}`);
+    logger.info(`Search user succeeded`);
     return { result: result.value };
   },
 });

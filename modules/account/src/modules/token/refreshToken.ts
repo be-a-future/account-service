@@ -1,7 +1,8 @@
 import { applyFunctionName, applyTraceId, ILogger, ILoggerWithTraceId } from '@falsy/logger';
 import { Request, Response } from 'express';
-import { isLeft, Left, Maybe, Right } from 'fputils';
+import { isLeft, Left, Maybe, pipe, Right } from 'fputils';
 import { IConfig, IRefreshTokenConfig } from '../../interfaces';
+import { anonymize } from '../../utils';
 import { tokenUtils } from './index';
 import { IToken } from './interfaces';
 
@@ -40,7 +41,7 @@ const generateTokens = (
     return Left(new Error(refreshToken.value));
   }
 
-  log.info(`Generate tokens succeeded for user: ${user.username}`);
+  pipe(anonymize(config)(`Generate tokens succeeded for user: ${user.username}`, 'Generate tokens succeeded'), log.info);
   return Right({
     accessToken: accessToken.value,
     refreshToken: refreshToken.value,

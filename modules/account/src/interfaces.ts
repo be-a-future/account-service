@@ -29,6 +29,7 @@ export interface IConfig {
     username?: string;
     password?: string;
   };
+  anonymizeLogs?: boolean;
   logger: ILoggerConfig;
   allowedOriginsList?: string[];
 }
@@ -43,6 +44,7 @@ export interface IContext {
   config: IConfig;
   refreshToken?: IToken;
   token: ITokenUtil;
+  anonymize: (fullMessage: string, anonymizedMessage: string) => string;
 }
 
 export interface IUser {

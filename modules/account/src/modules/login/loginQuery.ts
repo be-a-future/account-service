@@ -1,5 +1,5 @@
 import { applyFunctionName } from '@falsy/logger';
-import { isLeft, Optional } from 'fputils';
+import { isLeft, Optional, pipe } from 'fputils';
 import { nonNull, queryField } from 'nexus';
 import { ILdapOptions } from '../../interfaces';
 import { toAccountError } from '../accountError/tools';
@@ -33,12 +33,12 @@ export const LoginQuery = queryField('login', {
 
     const result = await loginUser(context, args.login.username, args.login.password, options, postProcess);
     if (isLeft(result)) {
-      const error = toAccountError(result.value, `Chyba v přihlášení uživatele: ${args.login.username}`);
-      logger.error(`Login failed for user ${args.login.username}`, new Error(error.message));
+      const error = toAccountError(result.value, `Chyba v přihlášení uživatele`);
+      logger.error(context.anonymize(`Login failed for user ${args.login.username}`, 'Login failed'), new Error(error.message));
       return error;
     }
 
-    logger.info(`Login success for user ${result.value.username}`);
+    pipe(context.anonymize(`Login success for user ${result.value.username}`, 'Login succeeded'), logger.info);
     return result.value;
   },
 });

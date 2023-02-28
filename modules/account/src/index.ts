@@ -59,6 +59,7 @@ const config: IConfig = {
     buildVersion: env.string('BUILD_NUMBER'),
     environment: env.stringRequired('ENVIRONMENT'),
   },
+  anonymizeLogs: env.boolean('ANONYMIZE_LOGS'),
   allowedOriginsList: pipeCond(env.string('ALLOWED_ORIGIN_LIST'), toList),
 };
 

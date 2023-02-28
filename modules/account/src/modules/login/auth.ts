@@ -21,7 +21,7 @@ export const loginUser = async (context: IContext, username: string, password: s
 
   return either(
     (error) => {
-      log.error(`Could not login user ${username}`, error);
+      log.error(context.anonymize(`Could not login user ${username}`, 'Could not login'), error);
       return Left(error);
     },
     (attributes) => {

@@ -1,7 +1,14 @@
 import { applyFunctionName, ILoggerWithTraceIdAndFunctionName } from '@falsy/logger';
 import crypto from 'crypto';
-import { curry, IRight, Left, Maybe, Optional, Right } from 'fputils';
+import { curry, IRight, Left, Maybe, Optional, pipe, Right } from 'fputils';
 import { IConfig, IContext, ILdapOptions, IUser } from './interfaces';
+
+export const anonymize = (config: IConfig) => (fullMessage: string, anonymizedMessage: string) => {
+  if (config.anonymizeLogs) {
+    return anonymizedMessage;
+  }
+  return fullMessage;
+};
 
 export const getLdapFilter = (username: string, filter?: ILdapOptions['filter']): string | undefined => filter && filter.split('{0}').join(username);
 export const notEmpty = <TValue>(value: TValue | null | undefined): value is TValue => value !== null && value !== undefined;
@@ -35,7 +42,7 @@ export const checkUserAllowance = (context: IContext, user: string | IUser, pass
   const log = applyFunctionName('checkUserAllowance', context.loggerWithTraceId);
 
   const { right, left } = prepareResponse(log);
-  const adminRight = right(`admin "${user}" allowed`);
+  const adminRight = pipe(context.anonymize(`admin "${user}" allowed`, 'admin allowed'), right);
 
   if (isAdminUsername(user, context.config.admin, password)) {
     return adminRight({ username: user, isAdmin: true });
@@ -46,7 +53,7 @@ export const checkUserAllowance = (context: IContext, user: string | IUser, pass
   }
 
   const username = getUsername(user);
-  const userRight = right(`user "${username}" allowed`);
+  const userRight = pipe(context.anonymize(`user "${username}" allowed`, 'user allowed'), right);
 
   if (!context.config.usersAllowList) {
     return userRight(toUser(user));
@@ -57,7 +64,7 @@ export const checkUserAllowance = (context: IContext, user: string | IUser, pass
     return userRight(toUser(user));
   }
 
-  return left(`Login failed for user "${username}". User not allowed to login.`, new Error(`data 52f not allowed to login`));
+  return left(context.anonymize(`Login failed for user "${username}". User not allowed to login.`, 'Login failed, user not allowed'), new Error(`data 52f not allowed to login`));
 };
 
 export const toList = (value?: string): string[] => (value ? value.split(',').map(trim).filter(notEmpty) : []);

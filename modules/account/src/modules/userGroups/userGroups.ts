@@ -29,13 +29,13 @@ export const UserGroupsQuery = queryField('userGroups', {
     const user = await search(context, options);
     if (isLeft(user)) {
       const error = toAccountError(user.value, 'Vyhledání uživatele se nezdařilo');
-      logger.error(`Failed to search user using search options: ${JSON.stringify(options)}`, new Error(error.message));
+      logger.error(`Failed to search user`, new Error(error.message));
       return error;
     }
 
-    logger.info(`User search succeeded with filter: ${filter}`);
+    logger.info(`User search succeeded`);
     if (user.value.length === 0) {
-      logger.info(`User not found with filter: ${filter}`);
+      logger.info(`User not found`);
       return { groups: [] };
     }
 
@@ -51,11 +51,11 @@ export const UserGroupsQuery = queryField('userGroups', {
     const groups = await getUserGroups(context, user.value[0].memberOf, postProcess);
     if (isLeft(groups)) {
       const error = toAccountError(groups.value, 'Vyhledání skupin uživatele se nezdařilo');
-      logger.error(`Search for user groups failed with filter: ${filter}`, new Error(error.message));
+      logger.error(`Search for user groups failed`, new Error(error.message));
       return error;
     }
 
-    logger.info(`Search for user groups succeeded. ${JSON.stringify({ groups: groups.value })}`);
+    logger.info(`Search for user groups succeeded`);
     return { groups: groups.value };
   },
 });

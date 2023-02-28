@@ -73,7 +73,7 @@ const sdk = (config: IConfig): ILdapSDK => ({
 
     await ldapHelper.unBind();
 
-    log.debug(`login successful filter: ${options?.filter}`);
+    log.debug(`login successful`);
     const userAttributes = getUserAttributes(attrs, options);
 
     return Right(userAttributes as T);
@@ -102,7 +102,7 @@ const sdk = (config: IConfig): ILdapSDK => ({
       return Right([]);
     }
 
-    log.debug(`LDAP search succeeded. Found ${results.value.length} results using filter ${options.filter}`);
+    log.debug(`LDAP search succeeded. Found ${results.value.length} results`);
     return Right(searchResult(results.value));
   },
 });

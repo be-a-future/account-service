@@ -29,7 +29,8 @@ export const Me = queryField('me', {
 
     const isAllowed = checkUserAllowance(context, context.user.value);
     if (isLeft(isAllowed)) {
-      throw new AuthenticationError(`User "${context.user.value.username}" is not allowed`);
+      const errorMessage = context.anonymize(`User "${context.user.value.username}" is not allowed`, 'User not allowed');
+      throw new AuthenticationError(errorMessage);
     }
 
     const groupsAllowance = hasUserAllowedGroup(context.config.groupsAllowList, context.user.value);
