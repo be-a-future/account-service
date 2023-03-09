@@ -42,5 +42,6 @@ jobs:
           context: .
           file: account.Dockerfile
           push: true
+          build-args: BUILD_NUMBER=${{ steps.date.outputs.date }}-${{ github.run_id }}
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.date.outputs.date }}-${{ github.run_id }}
           labels: ${{ steps.meta.outputs.labels }}
