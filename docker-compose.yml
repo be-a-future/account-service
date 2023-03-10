@@ -30,5 +30,4 @@ services:
       - "6010:6001"
     environment:
       LDAP_URL: "ldap://ldap-mock"
-      LOGGER_LOG_LEVEL: debug
 

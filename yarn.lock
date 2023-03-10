@@ -563,15 +563,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@falsy/logger@npm:^3.0.1":
-  version: 3.0.1
-  resolution: "@falsy/logger@npm:3.0.1"
+"@falsy/logger@npm:^3.0.2":
+  version: 3.0.2
+  resolution: "@falsy/logger@npm:3.0.2"
   dependencies:
     fputils: ^1.2.8
     uuid: ^9.0.0
     winston: ^3.8.1
     winston-daily-rotate-file: ^4.7.1
-  checksum: 31cf63abc1a652363c2ac35712fc27c34ac761ed05bbbc400a4d9b5c0ded5588e6762f1306ef14556db083afe1ab24c47ab63067af104b9071cbc8b6f9227eb3
+  checksum: ef8ba7e57025c1d156df8212acaf038a5980e304c8cb746b1202ba33c4ce783fd7e370b32ce61ac3be742e18ef5c0b11e40ce7840bf17b93d1aba602bffeb2aa
   languageName: node
   linkType: hard
 
@@ -1631,7 +1631,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "account@workspace:modules/account"
   dependencies:
-    "@falsy/logger": ^3.0.1
+    "@falsy/logger": ^3.0.2
     "@godaddy/terminus": ^4.10.2
     "@types/body-parser": ^1.19.2
     "@types/cookie-parser": ^1.4.3
@@ -4683,6 +4683,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "ldap-mock@workspace:modules/ldap-mock"
   dependencies:
+    "@falsy/logger": ^3.0.2
     "@types/jest": ^27.4.1
     "@types/ldapjs": ^2.2.2
     copyfiles: ^2.4.1
