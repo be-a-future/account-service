@@ -24,12 +24,6 @@ jobs:
     - name: Install monorepo
       run: yarn
 
-    - name: Build logger
-      run: yarn workspace logger build
-    
-    - name: Test logger
-      run: yarn workspace logger test --silent
-
     - name: Build Ldap-mock
       run: yarn workspace ldap-mock build
     

@@ -1,6 +1,6 @@
 import { either, isLeft } from 'fputils';
 import ldap, { InvalidCredentialsError } from 'ldapjs';
-import { applyTraceId } from 'logger';
+import { applyTraceId } from '@falsy/logger';
 import { IServerConfig } from './interfaces';
 import { authorize, canUserLogin, findUsers, getGroup, getUsername, getUsersAndGroups, lowercaseDn } from './tools';
 

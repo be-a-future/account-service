@@ -1,4 +1,4 @@
-import { ILogger } from 'logger';
+import { ILogger } from '@falsy/logger';
 
 interface ILdapUserAccount {
   username: string;

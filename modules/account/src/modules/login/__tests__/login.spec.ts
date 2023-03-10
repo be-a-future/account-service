@@ -166,6 +166,26 @@ describe('login', () => {
     });
   });
 
+  it('should not login when diacritic characters are present in username', async () => {
+    const app = await start(config);
+    const user = { ...ldapUser, username: 'šž337666' };
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...user, username: 'sz337666' }]);
+    const loginResponse = await loginQuery(user.username, user.password);
+
+    await close(app);
+    await ldapServer.close();
+
+    expect(await loginResponse.json()).toEqual({
+      data: {
+        login: {
+          key: 'data 525',
+          message: 'user not found',
+          messageLocal: 'Uživatel nenalezen',
+        },
+      },
+    });
+  });
+
   it('should login as admin', async () => {
     const app = await start(config);
 

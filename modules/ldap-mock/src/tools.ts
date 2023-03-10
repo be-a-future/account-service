@@ -1,7 +1,7 @@
 import { Either, either, isLeft, Left, Maybe, Optional, Right } from 'fputils';
 import fs from 'fs';
 import { InsufficientAccessRightsError, NoSuchObjectError } from 'ldapjs';
-import { ILogger, ILoggerWithTraceId } from 'logger';
+import { ILogger, ILoggerWithTraceId } from '@falsy/logger';
 import { IServerConfig, IUser } from './interfaces';
 
 type Config = {

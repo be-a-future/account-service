@@ -1,4 +1,4 @@
-import { loggerMocked } from 'logger';
+import { loggerMocked } from '@falsy/logger';
 import { IServerConfig, IUser } from './interfaces';
 
 export const user: IUser = {

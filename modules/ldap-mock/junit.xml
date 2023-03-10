@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="30" failures="0" errors="0" time="3.195">
-  <testsuite name="canUserLogin" errors="0" failures="0" skipped="0" timestamp="2022-09-21T08:52:46" time="2.689" tests="9">
+<testsuites name="jest tests" tests="30" failures="0" errors="0" time="3.059">
+  <testsuite name="getGroupsFromConfig" errors="0" failures="0" skipped="0" timestamp="2023-03-09T16:15:41" time="2.64" tests="6">
+    <testcase classname="getGroupsFromConfig should return [] when undefined" name="getGroupsFromConfig should return [] when undefined" time="0.002">
+    </testcase>
+    <testcase classname="getGroupsFromConfig should return []" name="getGroupsFromConfig should return []" time="0.001">
+    </testcase>
+    <testcase classname="getGroupsFromConfig should return 1 result" name="getGroupsFromConfig should return 1 result" time="0">
+    </testcase>
+    <testcase classname="getGroupsFromConfig should return groups with memberOf" name="getGroupsFromConfig should return groups with memberOf" time="0.001">
+    </testcase>
+    <testcase classname="getGroupsFromConfig should return groups with memberOf with nested children" name="getGroupsFromConfig should return groups with memberOf with nested children" time="0">
+    </testcase>
+    <testcase classname="getGroupsFromConfig should return groups with memberOf with tripple nested childrens" name="getGroupsFromConfig should return groups with memberOf with tripple nested childrens" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="getUsersAndGroups" errors="0" failures="0" skipped="0" timestamp="2023-03-09T16:15:41" time="2.643" tests="8">
+    <testcase classname="getUsersAndGroups with user config in env should return {}" name="getUsersAndGroups with user config in env should return {}" time="0.002">
+    </testcase>
+    <testcase classname="getUsersAndGroups with user config in env should return xx when wrong config used" name="getUsersAndGroups with user config in env should return xx when wrong config used" time="0">
+    </testcase>
+    <testcase classname="getUsersAndGroups with user config in env only users" name="getUsersAndGroups with user config in env only users" time="0">
+    </testcase>
+    <testcase classname="getUsersAndGroups with user config in env ony groups" name="getUsersAndGroups with user config in env ony groups" time="0.001">
+    </testcase>
+    <testcase classname="getUsersAndGroups with user config in env both groups and users" name="getUsersAndGroups with user config in env both groups and users" time="0">
+    </testcase>
+    <testcase classname="getUsersAndGroups with file config should return {} when undefined" name="getUsersAndGroups with file config should return {} when undefined" time="0">
+    </testcase>
+    <testcase classname="getUsersAndGroups with file config should return {} when file env is wrong" name="getUsersAndGroups with file config should return {} when file env is wrong" time="0.001">
+    </testcase>
+    <testcase classname="getUsersAndGroups with file config file env success" name="getUsersAndGroups with file config file env success" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="tools" errors="0" failures="0" skipped="0" timestamp="2023-03-09T16:15:41" time="2.641" tests="7">
+    <testcase classname="tools parseGroupName should return same" name="tools parseGroupName should return same" time="0.002">
+    </testcase>
+    <testcase classname="tools should return parsed from DN to nice name" name="tools should return parsed from DN to nice name" time="0">
+    </testcase>
+    <testcase classname="tools should return parsed lowercase" name="tools should return parsed lowercase" time="0">
+    </testcase>
+    <testcase classname="tools findGroup should return undefined when no groups defined" name="tools findGroup should return undefined when no groups defined" time="0">
+    </testcase>
+    <testcase classname="tools findGroup should return undefined when group not found" name="tools findGroup should return undefined when group not found" time="0">
+    </testcase>
+    <testcase classname="tools findGroup should find and return correct group" name="tools findGroup should find and return correct group" time="0.001">
+    </testcase>
+    <testcase classname="tools findGroup should return correct group despite case differences" name="tools findGroup should return correct group despite case differences" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="canUserLogin" errors="0" failures="0" skipped="0" timestamp="2023-03-09T16:15:41" time="2.641" tests="9">
     <testcase classname="canUserLogin should return account expired ldap error" name="canUserLogin should return account expired ldap error" time="0.002">
     </testcase>
     <testcase classname="canUserLogin should return account locked ldap error" name="canUserLogin should return account locked ldap error" time="0">
@@ -11,61 +59,13 @@
     </testcase>
     <testcase classname="canUserLogin should return logon hours ldap error" name="canUserLogin should return logon hours ldap error" time="0">
     </testcase>
-    <testcase classname="canUserLogin should return password must be reset ldap error" name="canUserLogin should return password must be reset ldap error" time="0">
+    <testcase classname="canUserLogin should return password must be reset ldap error" name="canUserLogin should return password must be reset ldap error" time="0.001">
     </testcase>
-    <testcase classname="canUserLogin should return logon on this workstation ldap error" name="canUserLogin should return logon on this workstation ldap error" time="0.001">
+    <testcase classname="canUserLogin should return logon on this workstation ldap error" name="canUserLogin should return logon on this workstation ldap error" time="0">
     </testcase>
     <testcase classname="canUserLogin should return Right when no disabling attributes specified" name="canUserLogin should return Right when no disabling attributes specified" time="0">
     </testcase>
     <testcase classname="canUserLogin should return Right when user is not disabled" name="canUserLogin should return Right when user is not disabled" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="tools" errors="0" failures="0" skipped="0" timestamp="2022-09-21T08:52:46" time="2.701" tests="7">
-    <testcase classname="tools parseGroupName should return same" name="tools parseGroupName should return same" time="0.002">
-    </testcase>
-    <testcase classname="tools should return parsed from DN to nice name" name="tools should return parsed from DN to nice name" time="0">
-    </testcase>
-    <testcase classname="tools should return parsed lowercase" name="tools should return parsed lowercase" time="0">
-    </testcase>
-    <testcase classname="tools findGroup should return undefined when no groups defined" name="tools findGroup should return undefined when no groups defined" time="0">
-    </testcase>
-    <testcase classname="tools findGroup should return undefined when group not found" name="tools findGroup should return undefined when group not found" time="0.001">
-    </testcase>
-    <testcase classname="tools findGroup should find and return correct group" name="tools findGroup should find and return correct group" time="0">
-    </testcase>
-    <testcase classname="tools findGroup should return correct group despite case differences" name="tools findGroup should return correct group despite case differences" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="getGroupsFromConfig" errors="0" failures="0" skipped="0" timestamp="2022-09-21T08:52:46" time="2.705" tests="6">
-    <testcase classname="getGroupsFromConfig should return [] when undefined" name="getGroupsFromConfig should return [] when undefined" time="0.001">
-    </testcase>
-    <testcase classname="getGroupsFromConfig should return []" name="getGroupsFromConfig should return []" time="0">
-    </testcase>
-    <testcase classname="getGroupsFromConfig should return 1 result" name="getGroupsFromConfig should return 1 result" time="0.001">
-    </testcase>
-    <testcase classname="getGroupsFromConfig should return groups with memberOf" name="getGroupsFromConfig should return groups with memberOf" time="0">
-    </testcase>
-    <testcase classname="getGroupsFromConfig should return groups with memberOf with nested children" name="getGroupsFromConfig should return groups with memberOf with nested children" time="0.001">
-    </testcase>
-    <testcase classname="getGroupsFromConfig should return groups with memberOf with tripple nested childrens" name="getGroupsFromConfig should return groups with memberOf with tripple nested childrens" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="getUsersAndGroups" errors="0" failures="0" skipped="0" timestamp="2022-09-21T08:52:46" time="2.785" tests="8">
-    <testcase classname="getUsersAndGroups with user config in env should return {}" name="getUsersAndGroups with user config in env should return {}" time="0.011">
-    </testcase>
-    <testcase classname="getUsersAndGroups with user config in env should return xx when wrong config used" name="getUsersAndGroups with user config in env should return xx when wrong config used" time="0">
-    </testcase>
-    <testcase classname="getUsersAndGroups with user config in env only users" name="getUsersAndGroups with user config in env only users" time="0.001">
-    </testcase>
-    <testcase classname="getUsersAndGroups with user config in env ony groups" name="getUsersAndGroups with user config in env ony groups" time="0">
-    </testcase>
-    <testcase classname="getUsersAndGroups with user config in env both groups and users" name="getUsersAndGroups with user config in env both groups and users" time="0">
-    </testcase>
-    <testcase classname="getUsersAndGroups with file config should return {} when undefined" name="getUsersAndGroups with file config should return {} when undefined" time="0">
-    </testcase>
-    <testcase classname="getUsersAndGroups with file config should return {} when file env is wrong" name="getUsersAndGroups with file config should return {} when file env is wrong" time="0.001">
-    </testcase>
-    <testcase classname="getUsersAndGroups with file config file env success" name="getUsersAndGroups with file config file env success" time="0">
     </testcase>
   </testsuite>
 </testsuites>

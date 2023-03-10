@@ -35,7 +35,7 @@ export const LoginSuccess = objectType({
         if (context.config.refreshToken) {
           const refreshToken = context.token.createToken(user, context.config.refreshToken);
           if (isLeft(refreshToken)) {
-            const error = new Error(refreshToken.value);
+            const error = new Error(refreshToken.value as string);
             logger.error(`Failed to create a refresh token for user: ${parent.username}`, error);
             throw error;
           }
@@ -44,7 +44,7 @@ export const LoginSuccess = objectType({
 
         const accessToken = context.token.createToken(user, context.config.authToken);
         if (isLeft(accessToken)) {
-          const error = new Error(accessToken.value);
+          const error = new Error(accessToken.value as string);
           logger.error(`Failed to create access token for user: ${parent.username}`, error);
           throw error;
         }

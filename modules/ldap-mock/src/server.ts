@@ -1,5 +1,5 @@
 import { getEnvironmentVariables } from 'environment-setup';
-import { getLogger } from 'logger';
+import { getLogger } from '@falsy/logger';
 import activeDirectoryServer from './activeDirectoryServer';
 import { IServerConfig } from './interfaces';
 import { ldapMockUsers } from "./mocks";
@@ -25,6 +25,7 @@ const config: IServerConfig = {
   bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
   usersBaseDN: env.stringRequired('LDAP_USERS_BASE_DN'),
   logger: getLogger({
+    environment: env.stringRequired('ENVIRONMENT'),
     hostname: env.stringRequired('HOSTNAME'),
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     level: env.string('LOGGER_LOG_LEVEL'),

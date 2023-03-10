@@ -18,21 +18,14 @@ define color
 	@echo "$($1)$2$(END)"
 endef
 
-.PHONY: logger
-logger: ## Logger
-	$(call color,GREEN,Building account service...)
-	@yarn workspace logger build
-
 .PHONY: ldap-mock
 ldap-mock: ## Ldap-mock service
 	$(call color,GREEN,Building Ldap-mock service...)
-	@make logger
 	@yarn workspace ldap-mock build
 
 .PHONY: account
 account: ## Account service
 	$(call color,GREEN,Building account service...)
-	@make logger
 	@make ldap-mock
 	@yarn workspace account build
 
