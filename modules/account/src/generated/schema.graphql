@@ -81,7 +81,10 @@ type User {
 }
 
 type UserAttributes {
+  """Common Name attribute, which contains the name of the object"""
+  cn: String
   department: String
+  description: String
   displayName: String
   distinguishedName: String
 

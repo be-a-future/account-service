@@ -16,4 +16,6 @@ export interface IUserAttributes {
   uid?: string;
   dn?: string;
   memberUid?: string[];
+  cn?: string;
+  description?: string;
 }

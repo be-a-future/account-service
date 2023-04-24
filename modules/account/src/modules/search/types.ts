@@ -82,6 +82,8 @@ export const UserAttributes = objectType({
     t.string('sAMAccountName', { resolve: mapToString('sAMAccountName') });
     t.string('uid', { resolve: mapToString('uid'), description: 'OpenLdap implementation of "username" attribute' });
     t.string('dn', { resolve: mapToString('dn'), description: 'OpenLdap implementation of "distinguishedName" attribute' });
+    t.string('cn', { resolve: mapToString('cn'), description: 'Common Name attribute, which contains the name of the object' });
+    t.string('description', { resolve: mapToString('description') });
     t.list.nonNull.string('memberUid', {
       description: 'Members of a group',
       args: {

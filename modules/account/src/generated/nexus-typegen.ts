@@ -133,7 +133,9 @@ export interface NexusGenFieldTypes {
     username: string; // String!
   }
   UserAttributes: { // field return type
+    cn: string | null; // String
     department: string | null; // String
+    description: string | null; // String
     displayName: string | null; // String
     distinguishedName: string | null; // String
     dn: string | null; // String
@@ -188,7 +190,9 @@ export interface NexusGenFieldTypeNames {
     username: 'String'
   }
   UserAttributes: { // field return type name
+    cn: 'String'
     department: 'String'
+    description: 'String'
     displayName: 'String'
     distinguishedName: 'String'
     dn: 'String'
