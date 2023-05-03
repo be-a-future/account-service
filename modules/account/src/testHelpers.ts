@@ -5,6 +5,7 @@ import { IGroup } from 'ldap-mock/lib/tools';
 import fetch from 'node-fetch';
 import { IConfig } from './interfaces';
 import { ILdapSDKConfig } from './ldap';
+import { IRefreshTokenArgs } from './modules/token/refreshToken';
 import server from './server';
 
 interface ILdapMockUser {
@@ -123,7 +124,7 @@ export const getAdminAccessToken = async (): Promise<string> => {
 
 const defaultAttributes = ['displayName', 'memberOf', 'distinguishedName', 'mail'];
 
-export const loginQuery = async (username: string, password: string, attributes = defaultAttributes) =>
+export const loginQuery = async (username: string, password: string, attributes = defaultAttributes, refreshTokenExpiresIn?: string) =>
   fetch('http://0.0.0.0:3000', {
     method: 'POST',
     body: JSON.stringify({
@@ -131,6 +132,7 @@ export const loginQuery = async (username: string, password: string, attributes 
         login: {
           username,
           password,
+          refreshTokenExpiresIn,
           options: {
             filter: '(&(objectcategory=user)(sAMAccountName={0}))',
             scope: 'sub',
@@ -143,10 +145,10 @@ export const loginQuery = async (username: string, password: string, attributes 
           },
         },
       },
-      query: `query Login($login: LoginInput!) {
+      query: `query Login($login: LoginInput!, $refreshTokenExpiresIn: String) {
       login(login: $login) {
         ... on LoginSuccess {
-          accessToken {
+          accessToken(refreshTokenExpiresIn: $refreshTokenExpiresIn) {
             token
             expiresIn  
           }
@@ -169,9 +171,11 @@ export const loginQuery = async (username: string, password: string, attributes 
     headers: { 'Content-Type': 'application/json' },
   });
 
-export const refreshTokenRequest = async (refreshToken: string) =>
-  fetch('http://0.0.0.0:3000/refresh_token', {
+export const refreshTokenRequest = async (refreshToken: string, refreshTokenExpiresIn?: IRefreshTokenArgs['refreshTokenExpiresIn']) =>
+  fetch(`http://0.0.0.0:3000/refresh_token${refreshTokenExpiresIn ? `?refreshTokenExpiresIn=${refreshTokenExpiresIn}` : ''}`, {
     headers: {
       cookie: `refreshToken=${refreshToken}`,
     },
   });
+
+export const getCookiesToken = (cookies: string): string[] => cookies?.split('=').flatMap((value) => value.split(';'));

@@ -1,6 +1,6 @@
 import { applyFunctionName } from '@falsy/logger';
 import { isLeft } from 'fputils';
-import { inputObjectType, objectType, unionType } from 'nexus';
+import { inputObjectType, objectType, stringArg, unionType } from 'nexus';
 import { IUser } from '../../interfaces';
 import { ScopeEnum } from '../../types';
 import { isAccountError } from '../accountError/tools';
@@ -27,13 +27,19 @@ export const LoginSuccess = objectType({
   definition(t) {
     t.nonNull.field('accessToken', {
       type: AccessToken,
+      args: {
+        refreshTokenExpiresIn: stringArg({
+          description:
+            'Imperatively sets refresh token expiration in human readable string format such as: "10h = 10 hours, 2d = 2 days,...". More info can be found here: https://github.com/vercel/ms',
+        }),
+      },
       resolve: (root, args, context) => {
         const parent = root as { attributes: IUser['attributes']; username: string; isAdmin?: boolean };
         const user: IUser = { attributes: parent.attributes ? mapAttributes(parent.attributes) : undefined, username: parent.username, isAdmin: parent.isAdmin };
         const logger = applyFunctionName('accessToken', context.loggerWithTraceId);
 
         if (context.config.refreshToken) {
-          const refreshToken = context.token.createToken(user, context.config.refreshToken);
+          const refreshToken = context.token.createToken(user, { ...context.config.refreshToken, expiresIn: args.refreshTokenExpiresIn ?? context.config.refreshToken.expiresIn });
           if (isLeft(refreshToken)) {
             const error = new Error(refreshToken.value as string);
             logger.error(`Failed to create a refresh token for user: ${parent.username}`, error);

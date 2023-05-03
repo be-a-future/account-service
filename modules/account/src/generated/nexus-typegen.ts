@@ -216,6 +216,11 @@ export interface NexusGenFieldTypeNames {
 }
 
 export interface NexusGenArgTypes {
+  LoginSuccess: {
+    accessToken: { // args
+      refreshTokenExpiresIn?: string | null; // String
+    }
+  }
   Query: {
     login: { // args
       login: NexusGenInputs['LoginInput']; // LoginInput!

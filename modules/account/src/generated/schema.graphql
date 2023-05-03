@@ -29,7 +29,12 @@ input LoginInput {
 union LoginResponse = AccountError | LoginSuccess
 
 type LoginSuccess {
-  accessToken: AccessToken!
+  accessToken(
+    """
+    Imperatively sets refresh token expiration in human readable string format such as: "10h = 10 hours, 2d = 2 days,...". More info can be found here: https://github.com/vercel/ms
+    """
+    refreshTokenExpiresIn: String
+  ): AccessToken!
   attributes: UserAttributes
   isAdmin: Boolean
   username: String!

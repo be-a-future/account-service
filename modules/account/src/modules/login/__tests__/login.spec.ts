@@ -1,9 +1,7 @@
 import jwtDecode from 'jwt-decode';
 import ms from 'ms';
-import { close, config, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../testHelpers';
+import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../testHelpers';
 import { IVerifiedToken } from '../../token/interfaces';
-
-const getCookiesToken = (cookies: string): string[] => cookies?.split('=').flatMap((value) => value.split(';'));
 
 describe('login', () => {
   it('returns error when invalid password', async () => {
