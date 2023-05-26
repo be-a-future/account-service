@@ -26,6 +26,8 @@ interface ILdapMockUser {
   pwdReset?: boolean;
   mail?: string;
   memberUid?: string[];
+  DEPARTMENT?: string;
+  telephoneNumber?: string;
 }
 
 export const start = (config: IConfig): Promise<http.Server> => server(config);

@@ -104,6 +104,8 @@ export const UserAttributes = objectType({
         return parent.memberUid;
       },
     });
+    t.string('telephoneNumber', { resolve: mapToString('telephoneNumber') });
+    t.string('DEPARTMENT', { resolve: mapToString('DEPARTMENT'), deprecation: 'Hotfix, do not use. It will be removed in future!' });
   },
 });
 

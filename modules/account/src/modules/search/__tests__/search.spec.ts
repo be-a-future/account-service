@@ -495,4 +495,73 @@ describe('search', () => {
       },
     ]);
   });
+
+  it('should find user with custom attributes', async () => {
+    const searchCustomAttributes = async (variables: object) => {
+      const accessToken = await getAdminAccessToken();
+      return fetch('http://0.0.0.0:3000', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          variables,
+          query: `query Search($search: SearchInput!) {
+            search(search: $search) {
+              ... on SearchSuccess {
+                __typename
+                result {
+                  DEPARTMENT
+                  telephoneNumber
+                }
+              }
+              ... on AccountError {
+                __typename
+                key
+                message
+                messageLocal
+              }
+            }
+          }`,
+        }),
+      });
+    };
+    const app = await start(config);
+
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [
+      {
+        password: 'password',
+        username: 'user',
+        givenName: 'Arya',
+        sn: 'Stark',
+        displayName: 'STARK Arya',
+        memberOf: [],
+        memberUid: [],
+        userPrincipalName: 'user2@example.com',
+        distinguishedName: 'CN=Stark Arya,CN=Users,DC=example,DC=com',
+        DEPARTMENT: 'hr',
+        telephoneNumber: '123',
+      },
+    ]);
+
+    const response = await searchCustomAttributes({
+      search: {
+        filter: '(&(objectCategory=person)(objectClass=user)(sAMAccountName=user))',
+        scope: 'sub',
+      },
+      memberUidPostProcess: { beautify: true },
+    });
+
+    await close(app);
+    await ldapServer.close();
+
+    expect(response.status).toEqual(200);
+
+    const parsed = await response.json();
+    expect(parsed.errors).toEqual(undefined);
+    expect(parsed.data.search.__typename).toEqual('SearchSuccess');
+    expect(parsed.data.search.message).toEqual(undefined);
+    expect(parsed.data.search.result).toEqual([{ DEPARTMENT: 'hr', telephoneNumber: '123' }]);
+  });
 });

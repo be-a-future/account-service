@@ -133,6 +133,7 @@ export interface NexusGenFieldTypes {
     username: string; // String!
   }
   UserAttributes: { // field return type
+    DEPARTMENT: string | null; // String
     cn: string | null; // String
     department: string | null; // String
     description: string | null; // String
@@ -147,6 +148,7 @@ export interface NexusGenFieldTypes {
     password: string | null; // String
     sAMAccountName: string | null; // String
     sn: string | null; // String
+    telephoneNumber: string | null; // String
     uid: string | null; // String
     userPrincipalName: string | null; // String
     username: string | null; // String
@@ -190,6 +192,7 @@ export interface NexusGenFieldTypeNames {
     username: 'String'
   }
   UserAttributes: { // field return type name
+    DEPARTMENT: 'String'
     cn: 'String'
     department: 'String'
     description: 'String'
@@ -204,6 +207,7 @@ export interface NexusGenFieldTypeNames {
     password: 'String'
     sAMAccountName: 'String'
     sn: 'String'
+    telephoneNumber: 'String'
     uid: 'String'
     userPrincipalName: 'String'
     username: 'String'

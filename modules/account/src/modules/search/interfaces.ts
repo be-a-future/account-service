@@ -18,4 +18,6 @@ export interface IUserAttributes {
   memberUid?: string[];
   cn?: string;
   description?: string;
+  DEPARTMENT?: string;
+  telephoneNumber?: string;
 }

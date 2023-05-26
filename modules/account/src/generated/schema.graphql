@@ -86,6 +86,8 @@ type User {
 }
 
 type UserAttributes {
+  DEPARTMENT: String @deprecated(reason: "Hotfix, do not use. It will be removed in future!")
+
   """Common Name attribute, which contains the name of the object"""
   cn: String
   department: String
@@ -105,6 +107,7 @@ type UserAttributes {
   password: String
   sAMAccountName: String
   sn: String
+  telephoneNumber: String
 
   """OpenLdap implementation of "username" attribute"""
   uid: String
