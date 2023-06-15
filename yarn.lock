@@ -563,15 +563,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@falsy/logger@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "@falsy/logger@npm:3.0.2"
+"@falsy/logger@npm:^3.0.5":
+  version: 3.0.5
+  resolution: "@falsy/logger@npm:3.0.5"
   dependencies:
     fputils: ^1.2.8
     uuid: ^9.0.0
     winston: ^3.8.1
     winston-daily-rotate-file: ^4.7.1
-  checksum: ef8ba7e57025c1d156df8212acaf038a5980e304c8cb746b1202ba33c4ce783fd7e370b32ce61ac3be742e18ef5c0b11e40ce7840bf17b93d1aba602bffeb2aa
+    winston-syslog: ^2.6.0
+  checksum: e3bb872d9bb7caa02420ec20ea9c9b7dbd986ea91d2b66b1ca53aaf649f53c2ef93f970e87c16a4747cfcd1d24a6e9df7b8fb698f5955d563c6e74a188259b65
   languageName: node
   linkType: hard
 
@@ -1631,7 +1632,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "account@workspace:modules/account"
   dependencies:
-    "@falsy/logger": ^3.0.2
+    "@falsy/logger": ^3.0.5
     "@godaddy/terminus": ^4.10.2
     "@types/body-parser": ^1.19.2
     "@types/cookie-parser": ^1.4.3
@@ -2126,6 +2127,15 @@ __metadata:
   version: 2.2.0
   resolution: "binary-extensions@npm:2.2.0"
   checksum: ccd267956c58d2315f5d3ea6757cf09863c5fc703e50fbeb13a7dc849b812ef76e3cf9ca8f35a0c48498776a7478d7b4a0418e1e2b8cb9cb9731f2922aaad7f8
+  languageName: node
+  linkType: hard
+
+"bindings@npm:^1.5.0":
+  version: 1.5.0
+  resolution: "bindings@npm:1.5.0"
+  dependencies:
+    file-uri-to-path: 1.0.0
+  checksum: 65b6b48095717c2e6105a021a7da4ea435aa8d3d3cd085cb9e85bcb6e5773cf318c4745c3f7c504412855940b585bdf9b918236612a1c7a7942491de176f1ae7
   languageName: node
   linkType: hard
 
@@ -3302,6 +3312,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"file-uri-to-path@npm:1.0.0":
+  version: 1.0.0
+  resolution: "file-uri-to-path@npm:1.0.0"
+  checksum: b648580bdd893a008c92c7ecc96c3ee57a5e7b6c4c18a9a09b44fb5d36d79146f8e442578bc0e173dc027adf3987e254ba1dfd6e3ec998b7c282873010502144
+  languageName: node
+  linkType: hard
+
 "fill-range@npm:^7.0.1":
   version: 7.0.1
   resolution: "fill-range@npm:7.0.1"
@@ -3568,6 +3585,13 @@ __metadata:
     merge2: ^1.4.1
     slash: ^3.0.0
   checksum: b4be8885e0cfa018fc783792942d53926c35c50b3aefd3fdcfb9d22c627639dc26bd2327a40a0b74b074100ce95bb7187bfeae2f236856aa3de183af7a02aea6
+  languageName: node
+  linkType: hard
+
+"glossy@npm:^0.1.7":
+  version: 0.1.7
+  resolution: "glossy@npm:0.1.7"
+  checksum: fde4f53ee0b8936a9ccb4ad646c2a9452e46d07947d0ba8d55710fa26a9a9a7625303b252c62ecd5d1a33f2f5c1b367361f2f4687243e2f2cddfbb8357f3a5f6
   languageName: node
   linkType: hard
 
@@ -4683,7 +4707,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "ldap-mock@workspace:modules/ldap-mock"
   dependencies:
-    "@falsy/logger": ^3.0.2
+    "@falsy/logger": ^3.0.5
     "@types/jest": ^27.4.1
     "@types/ldapjs": ^2.2.2
     copyfiles: ^2.4.1
@@ -5125,6 +5149,15 @@ __metadata:
   version: 2.1.3
   resolution: "ms@npm:2.1.3"
   checksum: aa92de608021b242401676e35cfa5aa42dd70cbdc082b916da7fb925c542173e36bce97ea3e804923fe92c0ad991434e4a38327e15a1b5b5f945d66df615ae6d
+  languageName: node
+  linkType: hard
+
+"nan@npm:^2.16.0":
+  version: 2.17.0
+  resolution: "nan@npm:2.17.0"
+  dependencies:
+    node-gyp: latest
+  checksum: ec609aeaf7e68b76592a3ba96b372aa7f5df5b056c1e37410b0f1deefbab5a57a922061e2c5b369bae9c7c6b5e6eecf4ad2dac8833a1a7d3a751e0a7c7f849ed
   languageName: node
   linkType: hard
 
@@ -6631,6 +6664,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"unix-dgram@npm:2.0.6":
+  version: 2.0.6
+  resolution: "unix-dgram@npm:2.0.6"
+  dependencies:
+    bindings: ^1.5.0
+    nan: ^2.16.0
+    node-gyp: latest
+  checksum: 0ab238726fd69e0a0174664225117b4575b40bd5df546c50a01de2fadf9da602c385ec8ff2f159607a127a6e7bf67628931903d43d286db27460b5abbe8cf8ac
+  languageName: node
+  linkType: hard
+
 "unpipe@npm:1.0.0, unpipe@npm:~1.0.0":
   version: 1.0.0
   resolution: "unpipe@npm:1.0.0"
@@ -6903,6 +6947,21 @@ __metadata:
   peerDependencies:
     winston: ^3
   checksum: 227daea41f722caa017fc7d6f1f80d0e6c428491e57693e6bebc8312b85bcf3aace53cb3a925bda72fab59a6898fa127411d29348ec4b295e2263a7544cda611
+  languageName: node
+  linkType: hard
+
+"winston-syslog@npm:^2.6.0":
+  version: 2.7.0
+  resolution: "winston-syslog@npm:2.7.0"
+  dependencies:
+    glossy: ^0.1.7
+    unix-dgram: 2.0.6
+  peerDependencies:
+    winston: ^3.8.2
+  dependenciesMeta:
+    unix-dgram:
+      optional: true
+  checksum: 833c120e6b39f1931372d1a589ea2cbb34222803ccd4d78b56e95a74f122b7092515ca2deed17f02545d3eacec31091f6b13d1dd7ddee979dca54f79e003f696
   languageName: node
   linkType: hard
 

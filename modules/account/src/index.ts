@@ -55,6 +55,9 @@ const config: IConfig = {
   logger: {
     hostname: env.stringRequired('HOSTNAME'),
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
+    directory: env.stringRequired('LOGGER_DIR_NAME'),
+    syslogServer: env.string('LOGGER_SYSLOG_SERVER'),
+    syslogPort: env.number('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
     buildVersion: env.string('BUILD_NUMBER'),
     environment: env.stringRequired('ENVIRONMENT'),

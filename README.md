@@ -86,7 +86,6 @@ services:
 
       - LOGGER_LEVEL=info
       - LOGGER_SERVICE_NAME=account
-      - LOGGER_ENABLE_CONSOLE=true
     volumes:
       - ./volumes/logs:/var/log/echo
 ```
