@@ -61,6 +61,7 @@ const config: IConfig = {
     level: env.string('LOGGER_LOG_LEVEL'),
     buildVersion: env.string('BUILD_NUMBER'),
     environment: env.stringRequired('ENVIRONMENT'),
+    fileName: env.string('LOGGER_FILE_NAME'),
   },
   anonymizeLogs: env.boolean('ANONYMIZE_LOGS'),
   allowedOriginsList: pipeCond(env.string('ALLOWED_ORIGIN_LIST'), toList),

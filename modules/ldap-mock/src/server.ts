@@ -33,6 +33,7 @@ const config: IServerConfig = {
     syslogPort: env.number('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
     buildVersion: env.string('BUILD_NUMBER'),
+    fileName: env.string('LOGGER_FILE_NAME'),
   }),
   ldapUsers: env.string('LDAP_USERS'),
   usersConfigFile: env.string('USERS_CONFIG_FILE'),
