@@ -34,6 +34,7 @@ const config: IServerConfig = {
     level: env.string('LOGGER_LOG_LEVEL'),
     buildVersion: env.string('BUILD_NUMBER'),
     fileName: env.string('LOGGER_FILE_NAME'),
+    enableConsoleLog: env.boolean('ENABLE_CONSOLE_LOG'),
   }),
   ldapUsers: env.string('LDAP_USERS'),
   usersConfigFile: env.string('USERS_CONFIG_FILE'),

@@ -16,7 +16,7 @@
     "dev": "yarn build && NODE_ENV=development yarn start"
   },
   "dependencies": {
-    "@falsy/logger": "^3.0.5",
+    "@falsy/logger": "^3.0.6",
     "environment-setup": "1.0.0",
     "fputils": "^1.2.8",
     "ldapjs": "^2.3.3"
