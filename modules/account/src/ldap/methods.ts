@@ -1,17 +1,17 @@
 import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
-import { Either, find, isLeft, Left, map, Maybe, propEq, Right, toArray, untilNotRight } from 'fputils';
+import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from 'fputils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
-import { conditionally } from './tools';
 
 const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
   const log = applyFunctionName('connect', logger);
   return new Promise((resolve) => {
+    log.debug(`Trying to create client with url: ${options.url}`);
     const client = ldap.createClient(options);
 
     client.on('connect', () => {
-      log.debug(`ldap connected url: ${options.url}`);
+      log.debug(`ldap connected on url: ${options.url}`);
 
       resolve(Right(client));
     });
@@ -38,11 +38,17 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, optio
 };
 
 export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
-  return conditionally(
-    Array.isArray,
-    (urls: string[]) => untilNotRight(urls.map(() => connect(config, logger, options))),
-    () => connect(config, logger, options),
-  )(options.url as any);
+  if (!Array.isArray(options.url)) {
+    return connect(config, logger, options);
+  }
+
+  // Try ldap clients until one that works is available.
+  for (let i = 0; i < options.url.length; i++) {
+    const client = await connect(config, logger, { ...options, url: options.url[i] });
+    if (isRight(client)) return client;
+  }
+
+  return Left(new Error('No ldap client was available'));
 };
 
 export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
