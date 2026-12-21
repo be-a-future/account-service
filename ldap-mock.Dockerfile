@@ -1,4 +1,4 @@
-FROM node:16.5 AS builder
+FROM node:24-bookworm AS builder
 
 WORKDIR /app
 
@@ -7,11 +7,14 @@ COPY tsconfig.json package.json yarn.lock .yarnrc.yml Makefile ./
 COPY .yarn ./.yarn
 
 COPY ./modules/ldap-mock ./modules/ldap-mock
+COPY ./modules/account/package.json ./modules/account/package.json
 
-RUN yarn
+RUN yarn install --immutable
 RUN make ldap-mock
 
-FROM node:16.5-alpine3.11
+FROM node:24-alpine
+
+ENV NODE_ENV=production
 
 WORKDIR /app
 

@@ -1,40 +1,63 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
-
 name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [14.x, 16.x, 18.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+        node-version: [22, 24]
 
     steps:
-    - uses: actions/checkout@v3
-        
-    - name: Install monorepo
-      run: yarn
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-    - name: Build Ldap-mock
-      run: yarn workspace ldap-mock build
-    
-    - name: Test Ldap-mock
-      run: yarn workspace ldap-mock test --silent
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
 
-    - name: Build account
-      run: yarn workspace account build
-    
-    - name: Test account
-      run: yarn workspace account test --silent
+      - name: Install monorepo
+        run: node .yarn/releases/yarn-3.2.3.cjs install --immutable
 
-    - name: Lint Account
-      run: yarn workspace account lint
+      - name: Build Ldap-mock
+        run: node .yarn/releases/yarn-3.2.3.cjs workspace ldap-mock build
+
+      - name: Test Ldap-mock
+        run: node .yarn/releases/yarn-3.2.3.cjs workspace ldap-mock test --ci --runInBand --silent --reporters=default
+
+      - name: Build account
+        run: node .yarn/releases/yarn-3.2.3.cjs workspace account build
+
+      - name: Test account
+        run: node .yarn/releases/yarn-3.2.3.cjs workspace account test --ci --silent --reporters=default
+
+      - name: Lint account
+        run: node .yarn/releases/yarn-3.2.3.cjs workspace account lint
+
+  docker:
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}

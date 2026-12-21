@@ -4,7 +4,7 @@ This is an Active Directory implementation in Node.js. Manage your users and gro
 
 # Intro
 
-This repo contains 2 services:
+This repo contains two services:
 
 1. `account` - Service which provide GraphQl interface to Active Directory such as user login, user search, etc.
 2. `ldap-mock` - Active Directory mock server used for development. Great pair with `account service`
@@ -19,15 +19,8 @@ This repo contains 2 services:
 
 How to pull docker image from Github and login to `ghcr.io`.
 
-1. Create access token for Github packages: [https://github.com/settings/tokens/new?scopes=write:packages](https://github.com/settings/tokens/new?scopes=write:packages)
-2. In your terminal riun commands: 
- ```shell
-export CR_PAT=YOUR_TOKEN
-echo $CR_PAT | docker login ghcr.io -u USERNAME --password-stdin
-```
-3. Then you can download this Docker image service from Github packages with command: 
 ```shell
-docker pull ghcr.io/flsy/account:2022-10-14-3251118045
+docker pull ghcr.io/be-a-future/account:<version>
 ```
 
 
@@ -53,7 +46,7 @@ services:
       - "389:389"
       
   account:
-    image: ghcr.io/flsy/account:2022-10-14-3251118045
+    image: ghcr.io/be-a-future/account:2022-10-14-3251118045
     container_name: account
     ports:
       - "6010:6010"

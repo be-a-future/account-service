@@ -1,4 +1,4 @@
-FROM node:14.15 AS builder
+FROM node:24-bookworm AS builder
 
 WORKDIR /app
 
@@ -9,10 +9,12 @@ COPY .yarn ./.yarn
 COPY ./modules/ldap-mock ./modules/ldap-mock
 COPY ./modules/account ./modules/account
 
-RUN yarn
+RUN yarn install --immutable
 RUN make account
 
-FROM node:14.15-alpine3.11
+FROM node:24-alpine
+
+ENV NODE_ENV=production
 
 ARG BUILD_NUMBER
 ENV BUILD_NUMBER=$BUILD_NUMBER
