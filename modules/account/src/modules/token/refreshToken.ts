@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { isLeft, Left, Maybe, pipe, Right } from 'fputils';
 import { IConfig, IRefreshTokenConfig } from '../../interfaces';
 import { anonymize } from '../../utils';
+import { setRefreshTokenCookie } from './cookies';
 import { tokenUtils } from './index';
 import { IToken } from './interfaces';
 
@@ -16,8 +17,8 @@ interface IRefreshTokenResponse {
   expiresIn: string;
 }
 
-const getRefreshToken = <T>(req: IRefreshTokenRequest<T>): string | undefined => {
-  const token = req.cookies.refreshToken;
+const getRefreshToken = <T>(request: IRefreshTokenRequest<T>, cookieName: string): string | undefined => {
+  const token = request.cookies[cookieName];
   if (!token) {
     return;
   }
@@ -28,13 +29,13 @@ const generateTokens = <T>(
   config: IConfig,
   refreshTokenConfig: IRefreshTokenConfig,
   logger: ILoggerWithTraceId,
-  req: IRefreshTokenRequest<T>,
+  request: IRefreshTokenRequest<T>,
 ): Maybe<{ accessToken: IToken; refreshToken: IToken }> => {
   const log = applyFunctionName('generateTokens', logger);
   log.debug('Generate tokens initiated');
   const { verifyToken, createToken } = tokenUtils();
 
-  const verified = verifyToken(refreshTokenConfig.secret, getRefreshToken(req));
+  const verified = verifyToken(refreshTokenConfig.secret, getRefreshToken(request, refreshTokenConfig.cookieName));
   if (isLeft(verified)) {
     log.error(`Failed to verify refresh token`, verified.value);
     return verified;
@@ -43,7 +44,10 @@ const generateTokens = <T>(
   const { exp, iat, ...user } = verified.value;
 
   const accessToken = createToken(user, config.authToken);
-  const refreshToken = createToken(user, { ...refreshTokenConfig, expiresIn: req.query.refreshTokenExpiresIn ?? refreshTokenConfig.expiresIn });
+  const refreshToken = createToken(user, {
+    ...refreshTokenConfig,
+    expiresIn: request.query.refreshTokenExpiresIn ?? refreshTokenConfig.expiresIn,
+  });
   if (isLeft(accessToken)) {
     return Left(new Error(accessToken.value));
   }
@@ -73,7 +77,10 @@ export const refreshToken =
     }
 
     log.info(`Refresh tokens succeeded`);
-    res.cookie(refreshTokenConfig.cookieName, result.value.refreshToken.token, { expires: new Date(result.value.refreshToken.expiresIn) });
-    res.json({ accessToken: result.value.accessToken.token, expiresIn: result.value.accessToken.expiresIn });
+    setRefreshTokenCookie(res, refreshTokenConfig, result.value.refreshToken);
+    res.json({
+      accessToken: result.value.accessToken.token,
+      expiresIn: result.value.accessToken.expiresIn,
+    });
     return;
   };

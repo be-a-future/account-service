@@ -1,13 +1,13 @@
 import { PluginDefinition } from 'apollo-server-core';
+import { IContext } from './interfaces';
+import { setRefreshTokenCookie } from './modules/token/cookies';
 
 export const setRefreshToken: PluginDefinition = {
   requestDidStart: async () => ({
     willSendResponse: async (requestContext) => {
-      if (requestContext.context.refreshToken) {
-        requestContext.response.http?.headers.set(
-          'set-cookie',
-          `refreshToken=${requestContext.context.refreshToken.token};expires=${new Date(requestContext.context.refreshToken.expiresIn).toUTCString()}`,
-        );
+      const { config, response, refreshToken } = requestContext.context as IContext;
+      if (refreshToken && config.refreshToken) {
+        setRefreshTokenCookie(response, config.refreshToken, refreshToken);
       }
     },
   }),

@@ -1,4 +1,5 @@
 import jwtDecode from 'jwt-decode';
+import { IRefreshTokenConfig } from '../interfaces';
 import { IVerifiedToken } from '../modules/token/interfaces';
 import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../testHelpers';
 import SpyInstance = jest.SpyInstance;
@@ -13,11 +14,94 @@ describe('refreshToken', () => {
     dateNowSpy.mockRestore();
   });
 
+  it.each<{
+    name: string;
+    settings: Partial<IRefreshTokenConfig>;
+    attributes: string[];
+  }>([
+    {
+      name: 'default cookie',
+      settings: {},
+      attributes: ['Path=/', 'HttpOnly', 'SameSite=Lax'],
+    },
+    {
+      name: 'custom cookie over HTTPS',
+      settings: {
+        cookieName: 'accountRefresh',
+        cookieSecure: true,
+        cookieSameSite: 'strict',
+      },
+      attributes: ['Path=/', 'HttpOnly', 'Secure', 'SameSite=Strict'],
+    },
+    {
+      name: 'cross-site cookie',
+      settings: {
+        cookieName: 'crossSiteRefresh',
+        cookieSecure: true,
+        cookieSameSite: 'none',
+      },
+      attributes: ['Path=/', 'HttpOnly', 'Secure', 'SameSite=None'],
+    },
+  ])('should use consistent settings for login and refresh with $name', async ({ settings, attributes }) => {
+    const refreshConfig: IRefreshTokenConfig = {
+      cookieSecure: false,
+      cookieSameSite: 'lax',
+      cookieName: 'refreshToken',
+      secret: 'refresh-secret',
+      expiresIn: '2d',
+      ...settings,
+    };
+    const app = await start({ ...config, refreshToken: refreshConfig });
+    try {
+      const loginResponse = await loginQuery(config.admin?.username || '', 'admin');
+      const loginCookie = loginResponse.headers.get('set-cookie') || '';
+      expect(loginCookie).toMatch(new RegExp(`^${refreshConfig.cookieName}=`));
+      attributes.forEach((attribute) => expect(loginCookie.split('; ')).toContain(attribute));
+      expect(loginCookie).toContain('Expires=Tue, 03 Jan 2023 00:00:00 GMT');
+      if (!settings.cookieSecure) {
+        expect(loginCookie.split('; ')).not.toContain('Secure');
+      }
+
+      const [, token] = getCookiesToken(loginCookie);
+      const response = await refreshTokenRequest(token, undefined, refreshConfig.cookieName);
+      expect(response.status).toBe(200);
+      const refreshedCookie = response.headers.get('set-cookie') || '';
+      expect(refreshedCookie).toBe(loginCookie);
+      expect((await response.json()).accessToken).toBeTruthy();
+
+      if (settings.cookieName) {
+        const wrongNameResponse = await refreshTokenRequest(token);
+        expect(wrongNameResponse.status).toBe(400);
+        expect(wrongNameResponse.headers.get('set-cookie')).toBeNull();
+      }
+    } finally {
+      await close(app);
+    }
+  });
+
+  it('should reject invalid refresh tokens without setting a cookie', async () => {
+    const app = await start(config);
+    try {
+      const response = await refreshTokenRequest('invalid-token');
+      expect(response.status).toBe(400);
+      expect(response.headers.get('set-cookie')).toBeNull();
+    } finally {
+      await close(app);
+    }
+  });
+
   it('should return tokens with expiration from config', async () => {
     const app = await start({
       ...config,
       authToken: { ...config.authToken, expiresIn: '1d' },
-      refreshToken: { ...config.refreshToken, expiresIn: '2d', secret: config.refreshToken?.secret || '', cookieName: config.refreshToken?.cookieName || '' },
+      refreshToken: {
+        ...config.refreshToken,
+        cookieSecure: false,
+        cookieSameSite: 'lax',
+        expiresIn: '2d',
+        secret: config.refreshToken?.secret || '',
+        cookieName: config.refreshToken?.cookieName || '',
+      },
     });
     const ldapServer = await ldapServerMock(1234, ldapConfig, [ldapUser]);
     const loginResponse = await loginQuery(ldapUser.username, ldapUser.password);
@@ -52,7 +136,14 @@ describe('refreshToken', () => {
     const app = await start({
       ...config,
       authToken: { ...config.authToken, expiresIn: '1d' },
-      refreshToken: { ...config.refreshToken, expiresIn: '2d', secret: config.refreshToken?.secret || '', cookieName: config.refreshToken?.cookieName || '' },
+      refreshToken: {
+        ...config.refreshToken,
+        cookieSecure: false,
+        cookieSameSite: 'lax',
+        expiresIn: '2d',
+        secret: config.refreshToken?.secret || '',
+        cookieName: config.refreshToken?.cookieName || '',
+      },
     });
     const ldapServer = await ldapServerMock(1234, ldapConfig, [ldapUser]);
     const loginResponse = await loginQuery(ldapUser.username, ldapUser.password);
