@@ -1663,6 +1663,7 @@ __metadata:
     jest-junit: ^13.0.0
     jsonwebtoken: ^8.5.1
     jwt-decode: ^3.1.2
+    ldap-mock: "workspace:*"
     ldapjs: ^2.3.3
     ms: ^2.1.3
     nexus: ^1.3.0
@@ -4703,7 +4704,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ldap-mock@workspace:modules/ldap-mock":
+"ldap-mock@workspace:*, ldap-mock@workspace:modules/ldap-mock":
   version: 0.0.0-use.local
   resolution: "ldap-mock@workspace:modules/ldap-mock"
   dependencies:
