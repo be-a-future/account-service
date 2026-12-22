@@ -1,5 +1,3 @@
-version: '3'
-
 services:
   ldap-mock:
     image: ldap-mock
@@ -7,6 +5,7 @@ services:
       context: .
       dockerfile: ./ldap-mock.Dockerfile
     environment:
+      ENVIRONMENT: docker
       LDAP_PORT: 389
       LDAP_BIND_DN: CN=Administrator,CN=Users,DC=example,DC=com
       LDAP_BIND_PASSWORD: admin
@@ -16,6 +15,7 @@ services:
       LDAP_USERS: "[{\"username\":\"user\",\"password\":\"password\",\"givenName\":\"John\",\"sn\":\"Snow\",\"displayName\":\"SNOW John\",\"description\":\"CEO\",\"mail\":\"john.snow@example.com\",\"telephoneNumber\":\"111 222 333\",\"memberOf\":[\"CN=all,OU=Users,DC=example,DC=com\"],\"userPrincipalName\":\"user@example.com\"},{\"username\":\"arya\",\"password\":\"password\",\"givenName\":\"Arya\",\"sn\":\"Stark\",\"displayName\":\"STARK Arya\",\"mail\":\"arya.stark@example.com\",\"telephoneNumber\":\"456789123\",\"memberOf\":[],\"userPrincipalName\":\"arya@example.com\", \"description\":\"USER\"}]"
       LOGGER_SERVICE_NAME: ldap-mock
       LOGGER_LOG_LEVEL: debug
+      LOGGER_DIR_NAME: ./log
     ports:
       - "389:389"
 
@@ -30,4 +30,3 @@ services:
       - "6010:6001"
     environment:
       LDAP_URL: "ldap://ldap-mock"
-

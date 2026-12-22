@@ -73,6 +73,7 @@ const server = async (config: IConfig): Promise<IApplication> => {
     schema,
     // The executable owns signals; factory users explicitly call stop().
     stopOnTerminationSignals: false,
+    introspection: true,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer, stopGracePeriodMillis: 5000 }), setRefreshToken],
   });
 
