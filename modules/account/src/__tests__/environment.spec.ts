@@ -1,15 +1,4 @@
-import { startupEnvironment } from '../../test/startupEnvironment';
-import { readConfig } from '../config';
-
-const reportFor = (overrides: NodeJS.ProcessEnv): string => {
-  try {
-    readConfig({ ...startupEnvironment, ...overrides });
-  } catch (error) {
-    if (error instanceof Error) return error.message;
-    throw error;
-  }
-  throw new Error('Expected invalid environment configuration');
-};
+import { configErrorReport as reportFor } from '../../test/configErrorReport';
 
 describe('native environment error reporting', () => {
   it('reports missing values, invalid numbers, and invalid choices together', () => {

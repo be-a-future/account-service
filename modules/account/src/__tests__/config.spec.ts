@@ -1,3 +1,4 @@
+import { configErrorReport } from '../../test/configErrorReport';
 import { startupEnvironment } from '../../test/startupEnvironment';
 import { readConfig } from '../config';
 
@@ -19,7 +20,7 @@ describe('startup configuration', () => {
   });
 
   it('should reject a missing Secure setting before starting the server', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: undefined })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SECURE: undefined })).toContain('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should allow refresh tokens to remain disabled without cookie settings', () => {
@@ -33,19 +34,19 @@ describe('startup configuration', () => {
   });
 
   it('should reject an invalid Secure setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: 'yes' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SECURE: 'yes' })).toContain('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should reject an empty Secure setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SECURE: '' })).toContain('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should reject an invalid SameSite setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: 'Strict' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SAME_SITE: 'Strict' })).toContain('REFRESH_TOKEN_COOKIE_SAME_SITE');
   });
 
   it('should reject an empty SameSite setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SAME_SITE: '' })).toContain('REFRESH_TOKEN_COOKIE_SAME_SITE');
   });
 
   it('maps HOSTNAME and BUILD_NUMBER to the logger configuration', () => {
@@ -54,39 +55,39 @@ describe('startup configuration', () => {
   });
 
   it('requires HOSTNAME before starting the server', () => {
-    expect(() => readWithEnvironment({ HOSTNAME: undefined })).toThrow('HOSTNAME');
+    expect(configErrorReport({ HOSTNAME: undefined })).toContain('HOSTNAME');
   });
 
   it('rejects malformed ports before starting the server', () => {
-    expect(() => readWithEnvironment({ PORT: '3000junk' })).toThrow('PORT');
+    expect(configErrorReport({ PORT: '3000junk' })).toContain('PORT');
   });
 
   it('rejects fractional LDAP timeouts before starting the server', () => {
-    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '1.5' })).toThrow('LDAP_LOGIN_TIMEOUT');
+    expect(configErrorReport({ LDAP_LOGIN_TIMEOUT: '1.5' })).toContain('LDAP_LOGIN_TIMEOUT');
   });
 
   it('rejects invalid optional numeric configuration', () => {
-    expect(() => readWithEnvironment({ LDAP_SEARCH_PAGE_LIMIT: '100users' })).toThrow('LDAP_SEARCH_PAGE_LIMIT');
+    expect(configErrorReport({ LDAP_SEARCH_PAGE_LIMIT: '100users' })).toContain('LDAP_SEARCH_PAGE_LIMIT');
   });
 
   it('rejects invalid optional booleans', () => {
-    expect(() => readWithEnvironment({ LOGGER_ENABLE_CONSOLE_LOG: 'yes' })).toThrow('LOGGER_ENABLE_CONSOLE_LOG');
+    expect(configErrorReport({ LOGGER_ENABLE_CONSOLE_LOG: 'yes' })).toContain('LOGGER_ENABLE_CONSOLE_LOG');
   });
 
   it('rejects a disabled LDAP login timeout', () => {
-    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '0' })).toThrow('LDAP_LOGIN_TIMEOUT');
+    expect(configErrorReport({ LDAP_LOGIN_TIMEOUT: '0' })).toContain('LDAP_LOGIN_TIMEOUT');
   });
 
   it('rejects a negative LDAP login connection timeout', () => {
-    expect(() => readWithEnvironment({ LDAP_LOGIN_CONNECTION_TIMEOUT: '-1' })).toThrow('LDAP_LOGIN_CONNECTION_TIMEOUT');
+    expect(configErrorReport({ LDAP_LOGIN_CONNECTION_TIMEOUT: '-1' })).toContain('LDAP_LOGIN_CONNECTION_TIMEOUT');
   });
 
   it('rejects LDAP search timeouts that overflow Node timers', () => {
-    expect(() => readWithEnvironment({ LDAP_SEARCH_TIMEOUT: '2147483648' })).toThrow('LDAP_SEARCH_TIMEOUT');
+    expect(configErrorReport({ LDAP_SEARCH_TIMEOUT: '2147483648' })).toContain('LDAP_SEARCH_TIMEOUT');
   });
 
   it('rejects a disabled LDAP search connection timeout', () => {
-    expect(() => readWithEnvironment({ LDAP_SEARCH_CONNECTION_TIMEOUT: '0' })).toThrow('LDAP_SEARCH_CONNECTION_TIMEOUT');
+    expect(configErrorReport({ LDAP_SEARCH_CONNECTION_TIMEOUT: '0' })).toContain('LDAP_SEARCH_CONNECTION_TIMEOUT');
   });
 
   it('rejects invalid access-token durations', () => {
@@ -114,10 +115,10 @@ describe('startup configuration', () => {
   });
 
   it('rejects an out-of-range HTTP port', () => {
-    expect(() => readWithEnvironment({ PORT: '65536' })).toThrow('PORT');
+    expect(configErrorReport({ PORT: '65536' })).toContain('PORT');
   });
 
   it('keeps cookie Secure choices strict despite the broader boolean parser', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: 'TRUE' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
+    expect(configErrorReport({ REFRESH_TOKEN_COOKIE_SECURE: 'TRUE' })).toContain('REFRESH_TOKEN_COOKIE_SECURE');
   });
 });
