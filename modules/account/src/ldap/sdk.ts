@@ -1,6 +1,6 @@
 import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { head, isLeft, Left, Maybe, Nullable, Optional, Right } from '@bafx/utils';
-import { IConfig, ILdapOptions } from '../interfaces';
+import { Attributes, IConfig, ILdapOptions } from '../interfaces';
 import { hasUserAllowedGroup } from './allowGroups';
 import { ILdapSDK } from './interfaces';
 import { bind, bindAndSearch, getAttribute, getAttributes, getClient, getUserAttributes, optionsWithPageLimit, searchResult, unbind } from './methods';
@@ -74,7 +74,7 @@ const sdk = (config: IConfig): ILdapSDK => ({
       await unbind(config.ldap, logger, client.value);
     }
   },
-  search: async (logger: ILoggerWithTraceIdAndCorrelationId, options): Promise<any> => {
+  search: async (logger: ILoggerWithTraceIdAndCorrelationId, options: ILdapOptions): Promise<Maybe<Attributes[]>> => {
     const log = applyOperationName('search', logger);
     const client = await getClient(config.ldap, logger, {
       url: config.ldap.serverUrl,

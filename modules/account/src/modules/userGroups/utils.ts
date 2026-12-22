@@ -14,7 +14,7 @@ export const getGroup = async (context: IContext, group: string): Promise<Maybe<
 
       return Right([group]);
     },
-    await context.ldapSdk.search<{ memberOf: string[] }>(context.loggerWithTraceId, {
+    await context.ldapSdk.search(context.loggerWithTraceId, {
       filter: '(&(objectcategory=group)(CN=' + beautifyGroup(group) + '))',
       scope: 'sub',
       attributes: ['memberOf'],

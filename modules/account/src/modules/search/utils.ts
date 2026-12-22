@@ -16,6 +16,6 @@ export const search = async (context: IContext, options: ILdapOptions, postProce
     (result) => {
       return Right(result.map((attributes) => (postProcess ? doPostProcess(context.loggerWithTraceId, attributes, postProcess) : attributes)));
     },
-    await context.ldapSdk.search<Attributes>(context.loggerWithTraceId, options),
+    await context.ldapSdk.search(context.loggerWithTraceId, options),
   );
 };

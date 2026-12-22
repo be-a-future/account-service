@@ -2,7 +2,7 @@ import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/lo
 import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from '@bafx/utils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
 import { Socket } from 'net';
-import { ILdapOptions } from '../interfaces';
+import { Attributes, ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 
 const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions, signal?: AbortSignal): Promise<Either<Error, Client>> => {
@@ -189,9 +189,9 @@ export const getUserAttributes = (ldapAttributes: AttributeJson[], options?: Sea
   }, {});
 };
 
-export const searchResult = (entries: SearchEntry[]): Array<{ [key: string]: AttributeJson }> =>
+export const searchResult = (entries: SearchEntry[]): Attributes[] =>
   entries.map((r) =>
-    getAttributes(r.attributes).reduce((acc, curr) => {
+    getAttributes(r.attributes).reduce<Attributes>((acc, curr) => {
       if (!curr.vals) return acc;
       return { ...acc, [curr.type]: curr.vals };
     }, {}),
