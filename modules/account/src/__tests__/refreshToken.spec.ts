@@ -79,6 +79,19 @@ describe('refreshToken', () => {
     }
   });
 
+  it('rejects invalid expiration overrides without issuing a refresh cookie', async () => {
+    const application = await start(config);
+    try {
+      const login = await loginQuery(config.admin?.username || '', 'admin');
+      const [, token] = getCookiesToken(login.headers.get('set-cookie') || '');
+      const response = await refreshTokenRequest(token, '500ms');
+      expect(response.status).toBe(400);
+      expect(response.headers.get('set-cookie')).toBeNull();
+    } finally {
+      await close(application);
+    }
+  });
+
   it('should reject invalid refresh tokens without setting a cookie', async () => {
     const app = await start(config);
     try {

@@ -173,4 +173,25 @@ describe('LDAP connection cleanup', () => {
     expect(await getClient(clientMockSettings, logger, { url: [] })).toEqual(Left(new Error('No ldap client was available')));
     expect(create).not.toHaveBeenCalled();
   });
+
+  it('does not allocate a client for an already aborted connection', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const create = jest.spyOn(ldap, 'createClient');
+    const result = await getClient(clientMockSettings, logger, { url: 'ldap://first' }, controller.signal);
+    expect(result).toEqual(Left(new Error('LDAP connection aborted')));
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('destroys an aborted connection without trying a failover URL', async () => {
+    const controller = new AbortController();
+    const client = mockClient();
+    const create = jest.spyOn(ldap, 'createClient').mockReturnValue(client as unknown as Client);
+    const pending = getClient(clientMockSettings, logger, { url: ['ldap://first', 'ldap://second'] }, controller.signal);
+    controller.abort();
+    client.emit('connect');
+    expect(await pending).toEqual(Left(new Error('LDAP connection aborted')));
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(client.destroy).toHaveBeenCalledTimes(1);
+  });
 });

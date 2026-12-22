@@ -4,8 +4,9 @@ import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, Sea
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 
-const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions): Promise<Either<Error, Client>> => {
+const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions, signal?: AbortSignal): Promise<Either<Error, Client>> => {
   const log = applyOperationName('connect', logger);
+  if (signal?.aborted) return Left(new Error('LDAP connection aborted'));
   return new Promise((resolve) => {
     log.debug(`Trying to create client with url: ${options.url}`);
     const client = ldap.createClient(options);
@@ -15,6 +16,7 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorr
       client.removeListener('timeout', failed);
       client.removeListener('connectTimeout', failed);
       client.removeListener('error', failed);
+      signal?.removeEventListener('abort', aborted);
     };
 
     const failed = (error: Error) => {
@@ -23,6 +25,8 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorr
       client.destroy();
       resolve(Left(error));
     };
+
+    const aborted = () => failed(new Error('LDAP connection aborted'));
 
     const connected = () => {
       removeConnectionListeners();
@@ -43,20 +47,25 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorr
     client.once('timeout', failed);
     client.once('connectTimeout', failed);
     client.once('error', failed);
+    signal?.addEventListener('abort', aborted, { once: true });
+    if (signal?.aborted) aborted();
   });
 };
 
-export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions): Promise<Either<Error, Client>> => {
+export const getClient = async (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  options: ClientOptions,
+  signal?: AbortSignal,
+): Promise<Either<Error, Client>> => {
   if (!Array.isArray(options.url)) {
-    return connect(config, logger, options);
+    return connect(config, logger, options, signal);
   }
 
   // Try ldap clients until one that works is available.
   for (const url of options.url) {
-    const client = await connect(config, logger, {
-      ...options,
-      url,
-    });
+    const client = await connect(config, logger, { ...options, url }, signal);
+    if (signal?.aborted) return client;
     if (isRight(client)) return client;
   }
 

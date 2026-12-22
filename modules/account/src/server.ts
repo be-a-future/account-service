@@ -2,7 +2,6 @@ import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { expressMiddleware } from '@as-integrations/express4';
 import { applyOperationName, applyTraceIdAndCorrelationId, generateTraceId, getLogger } from '@bafx/logger';
-import { createTerminus } from '@godaddy/terminus';
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import cors, { CorsOptions } from 'cors';
@@ -14,14 +13,23 @@ import sdk from './ldap';
 import { getRequestLogger } from './logger';
 import { tokenUtils } from './modules/token';
 import { refreshToken } from './modules/token/refreshToken';
+import { isLdapReady } from './readiness';
 import { schema } from './schema';
 import { anonymize } from './utils';
+import { validateConfig } from './validation';
 
-const server = async (config: IConfig): Promise<http.Server> => {
+export interface IApplication {
+  readonly httpServer: http.Server;
+  readonly stop: () => Promise<void>;
+}
+
+const server = async (config: IConfig): Promise<IApplication> => {
+  validateConfig(config);
   const logger = getLogger(config.logger);
   const log = applyOperationName('index', applyTraceIdAndCorrelationId(generateTraceId(), generateTraceId(), logger));
   const app = express();
   const httpServer = http.createServer(app);
+  const draining = new AbortController();
 
   const corsOptions: CorsOptions = {
     credentials: true,
@@ -40,64 +48,99 @@ const server = async (config: IConfig): Promise<http.Server> => {
     app.get('/refresh_token', refreshToken(config, config.refreshToken, logger));
   }
 
-  createTerminus(httpServer, {
-    useExit0: true,
-    signals: ['SIGTERM', 'SIGINT'],
-    healthChecks: {
-      '/health': async () => {
-        log.debug('Health check call');
-        return;
-      },
-    },
-    onSignal: async () => {
-      log.info('Server is starting cleanup');
-      await server.stop();
-    },
-    onShutdown: async () => {
-      log.info(`Cleanup finished, server is shutting down`);
+  app.get('/health', (req, res) => {
+    res.set('Cache-Control', 'no-store').json({ status: 'ok' });
+  });
+  app.get('/ready', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (draining.signal.aborted) {
+      res.status(503).json({ status: 'unavailable' });
       return;
-    },
-    logger: (msg, error) => {
-      log.error(`terminus: ${msg}`, error);
-    },
+    }
+    const requestLogger = getRequestLogger(logger, req);
+    try {
+      const ready = await isLdapReady(config, requestLogger, draining.signal);
+      const available = ready && !draining.signal.aborted;
+      res.status(available ? 200 : 503).json({ status: available ? 'ok' : 'unavailable' });
+    } catch (error) {
+      applyOperationName('readiness', requestLogger).error('LDAP readiness failed', error);
+      res.set('Cache-Control', 'no-store').status(503).json({ status: 'unavailable' });
+    }
   });
 
-  const server = new ApolloServer<IContext>({
+  const apollo = new ApolloServer<IContext>({
     schema,
-    // Terminus owns shutdown and stops Apollo after draining HTTP requests.
+    // The executable owns signals; factory users explicitly call stop().
     stopOnTerminationSignals: false,
-    plugins: [ApolloServerPluginDrainHttpServer({ httpServer }), setRefreshToken],
+    plugins: [ApolloServerPluginDrainHttpServer({ httpServer, stopGracePeriodMillis: 5000 }), setRefreshToken],
   });
 
-  await server.start();
-  app.use(
-    '/',
-    cors(config.allowedOriginsList ? corsOptions : undefined),
-    expressMiddleware(server, {
-      context: async ({ req, res }): Promise<IContext> => {
-        const loggerWithTraceId = getRequestLogger(logger, req);
-        applyOperationName('request', loggerWithTraceId).debug(`Request ${req.method}: ${req.path}`);
-        const token = tokenUtils();
+  await apollo.start();
+  try {
+    app.use(
+      '/',
+      cors(config.allowedOriginsList ? corsOptions : undefined),
+      expressMiddleware(apollo, {
+        context: async ({ req, res }): Promise<IContext> => {
+          const loggerWithTraceId = getRequestLogger(logger, req);
+          applyOperationName('request', loggerWithTraceId).debug(`Request ${req.method}: ${req.path}`);
+          const token = tokenUtils();
 
-        return {
-          config,
-          ldapSdk: sdk(config),
-          loggerWithTraceId,
-          request: req,
-          response: res,
-          user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
-          token,
-          anonymize: anonymize(config),
-        };
-      },
-    }),
-  );
+          return {
+            config,
+            ldapSdk: sdk(config),
+            loggerWithTraceId,
+            request: req,
+            response: res,
+            user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
+            token,
+            anonymize: anonymize(config),
+          };
+        },
+      }),
+    );
 
-  await new Promise<void>((resolve) => httpServer.listen({ port: config.port }, resolve));
+    await new Promise<void>((resolve, reject) => {
+      const listening = () => {
+        httpServer.removeListener('error', failed);
+        resolve();
+      };
+      const failed = (error: Error) => {
+        httpServer.removeListener('listening', listening);
+        reject(error);
+      };
+      httpServer.once('error', failed);
+      httpServer.once('listening', listening);
+      httpServer.listen({ port: config.port });
+    });
+  } catch (error) {
+    try {
+      await apollo.stop();
+    } catch (cleanupError) {
+      log.error('Failed to clean up after startup failure', cleanupError);
+    }
+    throw error;
+  }
   const address = httpServer.address();
   log.info(`Server started on http://localhost:${address && typeof address !== 'string' ? address.port : config.port}`);
 
-  return httpServer;
+  // Every stop caller shares one drain, including concurrent callers.
+  const stopped = new Promise<void>((resolve, reject) => {
+    draining.signal.addEventListener(
+      'abort',
+      () => {
+        void apollo.stop().then(resolve, reject);
+      },
+      { once: true },
+    );
+  });
+  return {
+    httpServer,
+    stop: () => {
+      draining.abort();
+      return stopped;
+    },
+  };
 };
 
 export default server;

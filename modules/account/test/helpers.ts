@@ -1,12 +1,11 @@
 import { loggerMocked } from '@bafx/logger';
-import http from 'http';
 import { serverMock } from 'ldap-mock';
 import { IGroup } from 'ldap-mock/lib/tools';
 import fetch from 'node-fetch';
 import { IConfig } from '../src/interfaces';
 import { ILdapSDKConfig } from '../src/ldap';
 import { IRefreshTokenArgs } from '../src/modules/token/refreshToken';
-import server from '../src/server';
+import server, { IApplication } from '../src/server';
 
 interface ILdapMockUser {
   password: string;
@@ -30,8 +29,8 @@ interface ILdapMockUser {
   telephoneNumber?: string;
 }
 
-export const start = (config: IConfig): Promise<http.Server> => server(config);
-export const close = (server: http.Server) => new Promise((resolve) => server.close(resolve));
+export const start = (config: IConfig): Promise<IApplication> => server(config);
+export const close = (application: IApplication): Promise<void> => application.stop();
 
 export const ldapConfig: ILdapSDKConfig = {
   serverUrl: 'ldap://0.0.0.0:1234',

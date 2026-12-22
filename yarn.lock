@@ -699,15 +699,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@godaddy/terminus@npm:^4.10.2":
-  version: 4.11.2
-  resolution: "@godaddy/terminus@npm:4.11.2"
-  dependencies:
-    stoppable: ^1.1.0
-  checksum: 29ba5a7db8a807d785103dbf1778ddf881867c1be93e1cf2c87dd9cf82bb330ca9c5e83f91db4107e7051aca335335c74e125e698791ce0c41105f8b33752eae
-  languageName: node
-  linkType: hard
-
 "@graphql-tools/merge@npm:^9.1.1 <9.2.5":
   version: 9.2.4
   resolution: "@graphql-tools/merge@npm:9.2.4"
@@ -1489,10 +1480,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^17.0.23":
-  version: 17.0.45
-  resolution: "@types/node@npm:17.0.45"
-  checksum: aa04366b9103b7d6cfd6b2ef64182e0eaa7d4462c3f817618486ea0422984c51fc69fd0d436eae6c9e696ddfdbec9ccaa27a917f7c2e8c75c5d57827fe3d95e8
+"@types/node@npm:18.19.0":
+  version: 18.19.0
+  resolution: "@types/node@npm:18.19.0"
+  dependencies:
+    undici-types: ~5.26.4
+  checksum: cf91c4dd7c219e101dee820c69dc5ad497acbcc0a44a7d5efb00fdea4bede247446ce5f4bbd3d115ca539dd21321d840ad42eaacce3321cde1f732b29a621fb8
   languageName: node
   linkType: hard
 
@@ -1738,7 +1731,6 @@ __metadata:
     "@bafx/env-setup": ^2.0.1
     "@bafx/logger": ^5.0.2
     "@bafx/utils": 1.0.2
-    "@godaddy/terminus": ^4.10.2
     "@types/body-parser": ^1.19.2
     "@types/cookie-parser": ^1.4.3
     "@types/cors": ^2.8.19
@@ -1747,7 +1739,7 @@ __metadata:
     "@types/jsonwebtoken": ^9.0.10
     "@types/ldapjs": ^2.2.2
     "@types/ms": ^0.7.31
-    "@types/node": ^17.0.23
+    "@types/node": 18.19.0
     "@types/node-fetch": ^2.5.8
     "@typescript-eslint/eslint-plugin": ^5.30.3
     "@typescript-eslint/parser": ^5.38.0
@@ -6528,13 +6520,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stoppable@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "stoppable@npm:1.1.0"
-  checksum: 63104fcbdece130bc4906fd982061e763d2ef48065ed1ab29895e5ad00552c625f8a4c50c9cd2e3bfa805c8a2c3bfdda0f07c5ae39694bd2d5cb0bee1618d1e9
-  languageName: node
-  linkType: hard
-
 "string-length@npm:^4.0.1":
   version: 4.0.2
   resolution: "string-length@npm:4.0.2"
@@ -7027,6 +7012,13 @@ __metadata:
   version: 2.0.5
   resolution: "undefsafe@npm:2.0.5"
   checksum: f42ab3b5770fedd4ada175fc1b2eb775b78f609156f7c389106aafd231bfc210813ee49f54483d7191d7b76e483bc7f537b5d92d19ded27156baf57592eb02cc
+  languageName: node
+  linkType: hard
+
+"undici-types@npm:~5.26.4":
+  version: 5.26.5
+  resolution: "undici-types@npm:5.26.5"
+  checksum: 3192ef6f3fd5df652f2dc1cd782b49d6ff14dc98e5dced492aa8a8c65425227da5da6aafe22523c67f035a272c599bb89cfe803c1db6311e44bed3042fc25487
   languageName: node
   linkType: hard
 

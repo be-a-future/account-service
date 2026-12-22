@@ -1,12 +1,13 @@
 import { ChildProcessWithoutNullStreams, execFile, spawn } from 'child_process';
 import { once } from 'events';
 import { mkdtemp, readdir, rm, symlink } from 'fs/promises';
+import { AddressInfo, createServer } from 'net';
 import fetch from 'node-fetch';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 import { createInterface } from 'readline';
 import { promisify } from 'util';
-import { unavailableLdapUrl } from './ldapSockets';
+import { close as closeSocketServer, unavailableLdapUrl } from './ldapSockets';
 import { startupEnvironment } from './startupEnvironment';
 
 const exec = promisify(execFile);
@@ -109,6 +110,8 @@ describe('compiled production startup', () => {
       const response = await fetch(`http://127.0.0.1:${port}/health`);
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({ status: 'ok' });
+      const readiness = await fetch(`http://127.0.0.1:${port}/ready`);
+      expect(readiness.status).toBe(503);
       const graphql = await fetch(`http://127.0.0.1:${port}/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -157,6 +160,31 @@ describe('compiled production startup', () => {
     await expect(exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, PORT: '3000junk' }, timeout: 5000 })).rejects.toMatchObject({
       code: 1,
       stderr: expect.stringContaining('Invalid env variables: PORT:'),
+    });
+  });
+
+  it('reports an occupied HTTP port as an explicit startup failure', async () => {
+    const app = await application;
+    const occupied = createServer();
+    await new Promise<void>((resolve) => occupied.listen(0, resolve));
+    const port = String((occupied.address() as AddressInfo).port);
+    try {
+      const result = await exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, PORT: port }, timeout: 5000 }).catch((error) => ({
+        code: error.code,
+        stderr: error.stderr,
+      }));
+      expect(result).toMatchObject({ code: 1, stderr: expect.stringContaining('Account startup failed') });
+      expect(result.stderr).toContain('EADDRINUSE');
+    } finally {
+      await closeSocketServer(occupied);
+    }
+  });
+
+  it('rejects invalid token expiration before production startup', async () => {
+    const app = await application;
+    await expect(exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, AUTH_TOKEN_EXPIRES_IN: '0s' }, timeout: 5000 })).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('AUTH_TOKEN_EXPIRES_IN'),
     });
   });
 });
