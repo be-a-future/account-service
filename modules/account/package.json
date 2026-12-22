@@ -8,13 +8,15 @@
     "build"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "rimraf build && tsc",
     "clean": "rm -rf ./build",
     "dev": "NODE_ENV=development nodemon 'src/index.ts' --exec ts-node src/index.ts -e ts",
     "start": "node build",
-    "lint": "eslint 'src/**/*.{js,ts,tsx}'",
+    "lint": "eslint 'src/**/*.{js,ts,tsx}' 'test/**/*.ts'",
     "test": "jest --runInBand",
-    "testWithCoverage": "jest --runInBand --ci --reporters=default --reporters=jest-junit --coverage --coverageReporters=cobertura"
+    "testWithCoverage": "jest --runInBand --ci --reporters=default --reporters=jest-junit --coverage --coverageReporters=cobertura",
+    "check:types": "tsc --noEmit",
+    "check:types:test": "tsc -p tsconfig.test.json"
   },
   "author": "be-a-future",
   "license": "ISC",

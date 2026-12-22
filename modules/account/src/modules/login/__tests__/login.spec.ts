@@ -1,6 +1,6 @@
 import jwtDecode from 'jwt-decode';
 import ms from 'ms';
-import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../testHelpers';
+import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../../test/helpers';
 import { IVerifiedToken } from '../../token/interfaces';
 
 describe('login', () => {
@@ -297,6 +297,8 @@ describe('login', () => {
     if (!loginCookies) {
       fail('Should send cookies via GQL login');
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_, loginRefreshTokenValue] = getCookiesToken(loginCookies);
 
     const now = new Date();

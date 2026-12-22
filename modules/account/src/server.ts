@@ -46,6 +46,8 @@ const server = async (config: IConfig): Promise<http.Server> => {
   }
 
   createTerminus(httpServer, {
+    useExit0: true,
+    signals: ['SIGTERM', 'SIGINT'],
     healthChecks: {
       '/health': async () => {
         log.debug('Health check call');
@@ -54,8 +56,7 @@ const server = async (config: IConfig): Promise<http.Server> => {
     },
     onSignal: async () => {
       log.info('Server is starting cleanup');
-      // todo: do some cleaning up
-      return;
+      await server.stop();
     },
     onShutdown: async () => {
       log.info(`Cleanup finished, server is shutting down`);
@@ -68,6 +69,8 @@ const server = async (config: IConfig): Promise<http.Server> => {
 
   const server = new ApolloServer<IContext>({
     schema,
+    // Terminus owns shutdown and stops Apollo after draining HTTP requests.
+    stopOnTerminationSignals: false,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer }), setRefreshToken],
   });
 
@@ -95,7 +98,8 @@ const server = async (config: IConfig): Promise<http.Server> => {
   );
 
   await new Promise<void>((resolve) => httpServer.listen({ port: config.port }, resolve));
-  log.info(`Server started on http://localhost:${config.port}`);
+  const address = httpServer.address();
+  log.info(`Server started on http://localhost:${address && typeof address !== 'string' ? address.port : config.port}`);
 
   return httpServer;
 };

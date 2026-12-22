@@ -1,7 +1,7 @@
 import jwtDecode from 'jwt-decode';
+import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../test/helpers';
 import { IRefreshTokenConfig } from '../interfaces';
 import { IVerifiedToken } from '../modules/token/interfaces';
-import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../testHelpers';
 import SpyInstance = jest.SpyInstance;
 
 describe('refreshToken', () => {

@@ -3,10 +3,10 @@ import http from 'http';
 import { serverMock } from 'ldap-mock';
 import { IGroup } from 'ldap-mock/lib/tools';
 import fetch from 'node-fetch';
-import { IConfig } from './interfaces';
-import { ILdapSDKConfig } from './ldap';
-import { IRefreshTokenArgs } from './modules/token/refreshToken';
-import server from './server';
+import { IConfig } from '../src/interfaces';
+import { ILdapSDKConfig } from '../src/ldap';
+import { IRefreshTokenArgs } from '../src/modules/token/refreshToken';
+import server from '../src/server';
 
 interface ILdapMockUser {
   password: string;

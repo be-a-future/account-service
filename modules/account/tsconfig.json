@@ -6,14 +6,12 @@
     "outDir": "./build",
     "rootDir": "./src",
     "module": "commonjs",
-    "types": ["node", "jest"],
+    "types": ["node"],
     "useUnknownInCatchVariables": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "**/__tests__/*"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "**/__tests__/**"]
 }

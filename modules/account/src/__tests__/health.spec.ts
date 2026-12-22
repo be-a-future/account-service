@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { close, config, start } from '../testHelpers';
+import { close, config, start } from '../../test/helpers';
 
 describe('health', () => {
   it('should check health via graphQl', async () => {

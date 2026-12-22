@@ -139,4 +139,38 @@ describe('LDAP connection cleanup', () => {
     expect(clients[0].destroy).toHaveBeenCalledTimes(1);
     expect(clients[1].destroy).toHaveBeenCalledTimes(1);
   });
+
+  it('destroys a connected client once when an operation times out', async () => {
+    const client = mockClient();
+    jest.spyOn(ldap, 'createClient').mockReturnValue(client as unknown as Client);
+    const pending = getClient(clientMockSettings, logger, { url: 'ldap://first' });
+    client.emit('connect');
+    expect(await pending).toEqual(Right(client));
+    expect(client.destroy).not.toHaveBeenCalled();
+
+    client.emit('timeout', new Error('request timeout'));
+    client.emit('timeout', new Error('duplicate timeout'));
+    client.emit('error', new Error('socket closed'));
+    expect(client.destroy).toHaveBeenCalledTimes(1);
+    expect(client.listenerCount('connect')).toBe(0);
+  });
+
+  it('does not destroy a failed client again on late timeout events', async () => {
+    const client = mockClient();
+    jest.spyOn(ldap, 'createClient').mockReturnValue(client as unknown as Client);
+    const pending = getClient(clientMockSettings, logger, { url: 'ldap://first' });
+    const error = new Error('connection timeout');
+    client.emit('connectTimeout', error);
+    client.emit('timeout', error);
+    client.emit('connectTimeout', error);
+    expect(await pending).toEqual(Left(error));
+    expect(client.destroy).toHaveBeenCalledTimes(1);
+    expect(client.listenerCount('connect')).toBe(0);
+  });
+
+  it('returns an error without creating a client when the server list is empty', async () => {
+    const create = jest.spyOn(ldap, 'createClient');
+    expect(await getClient(clientMockSettings, logger, { url: [] })).toEqual(Left(new Error('No ldap client was available')));
+    expect(create).not.toHaveBeenCalled();
+  });
 });

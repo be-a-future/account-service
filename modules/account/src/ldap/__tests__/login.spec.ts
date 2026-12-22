@@ -2,9 +2,9 @@ import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { isLeft, isRight } from 'fputils';
 import { IServerConfig, serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
+import { config } from '../../../test/helpers';
 import { IConfig } from '../../interfaces';
 import { toAccountError } from '../../modules/accountError/tools';
-import { config } from '../../testHelpers';
 import activeDirectoryClient from '../sdk';
 import { clientMockSettings, optionsMock, serverConfigMock, user } from './mocks';
 

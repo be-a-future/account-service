@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { close, config, start } from '../testHelpers';
+import { close, config, start } from '../../test/helpers';
 
 const healthUrl = `http://0.0.0.0:3000/?query=${encodeURIComponent('{ health }')}`;
 

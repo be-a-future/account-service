@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { close, config, getAdminAccessToken, ldapConfig, ldapServerMock, ldapUser, start } from '../../../testHelpers';
+import { close, config, getAdminAccessToken, ldapConfig, ldapServerMock, ldapUser, start } from '../../../../test/helpers';
 
 const searchQuery = async (variables: object) => {
   const accessToken = await getAdminAccessToken();
