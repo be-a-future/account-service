@@ -19,7 +19,7 @@ if (process.env.NODE_ENV === 'development') {
 const env = getEnvironmentVariables();
 
 const config: IServerConfig = {
-  port: env.integerRequired('LDAP_PORT'),
+  port: env.integerRequired('LDAP_PORT', { min: 0, max: 65535 }),
   suffix: env.stringRequired('LDAP_SUFFIX'),
   bindDN: env.stringRequired('LDAP_BIND_DN'),
   bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
@@ -40,12 +40,10 @@ const config: IServerConfig = {
   usersConfigFile: env.string('USERS_CONFIG_FILE'),
 };
 
-const { required, validationErrors } = env.getErrors();
-if (validationErrors.length) {
-  throw new Error(`Invalid env variables: ${validationErrors.map(({ key, message }) => `${key}: ${message}`).join(', ')}.`);
-}
-if (required.length) {
-  throw new Error(`Missing env variables: ${required.join(', ')}.`);
+const errorReport = env.getErrorReport();
+if (errorReport) {
+  console.error(errorReport);
+  process.exit(1);
 }
 
 const server = activeDirectoryServer(config);

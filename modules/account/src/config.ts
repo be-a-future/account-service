@@ -1,14 +1,14 @@
+import { getEnvironmentVariables } from '@bafx/env-setup';
 import { pipe } from '@bafx/utils';
-import { getEnvironment } from './environment';
 import { IConfig } from './interfaces';
 import { pipeCond, toList } from './utils';
-import { validateConfig } from './validation';
+import { MAX_TIMER_MS, validateApplicationConfig } from './validation';
 
 export const readConfig = (environmentData?: NodeJS.ProcessEnv): IConfig => {
-  const env = getEnvironment(environmentData);
+  const env = getEnvironmentVariables(environmentData);
 
   const config: IConfig = {
-    port: env.integerRequired('PORT'),
+    port: env.integerRequired('PORT', { min: 0, max: 65535 }),
     usersAllowList: pipeCond(env.string('USERS_ALLOW_LIST'), toList),
     groupsAllowList: pipeCond(env.string('GROUPS_ALLOW_LIST'), toList),
     ldap: {
@@ -17,10 +17,10 @@ export const readConfig = (environmentData?: NodeJS.ProcessEnv): IConfig => {
       bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
       suffix: env.stringRequired('LDAP_SUFFIX'),
       usersBaseDN: env.stringRequired('LDAP_USERS_BASE_DN'),
-      loginTimeout: env.integerRequired('LDAP_LOGIN_TIMEOUT'),
-      loginConnectionTimeout: env.integerRequired('LDAP_LOGIN_CONNECTION_TIMEOUT'),
-      searchTimeout: env.integerRequired('LDAP_SEARCH_TIMEOUT'),
-      searchConnectionTimeout: env.integerRequired('LDAP_SEARCH_CONNECTION_TIMEOUT'),
+      loginTimeout: env.integerRequired('LDAP_LOGIN_TIMEOUT', { min: 1, max: MAX_TIMER_MS }),
+      loginConnectionTimeout: env.integerRequired('LDAP_LOGIN_CONNECTION_TIMEOUT', { min: 1, max: MAX_TIMER_MS }),
+      searchTimeout: env.integerRequired('LDAP_SEARCH_TIMEOUT', { min: 1, max: MAX_TIMER_MS }),
+      searchConnectionTimeout: env.integerRequired('LDAP_SEARCH_CONNECTION_TIMEOUT', { min: 1, max: MAX_TIMER_MS }),
       searchPageSize: env.integer('LDAP_SEARCH_PAGE_LIMIT'),
     },
     authToken: {
@@ -57,14 +57,12 @@ export const readConfig = (environmentData?: NodeJS.ProcessEnv): IConfig => {
     allowedOriginsList: pipeCond(env.string('ALLOWED_ORIGIN_LIST'), toList),
   };
 
-  const { required, validationErrors } = env.getErrors();
-  if (validationErrors.length) {
-    throw new Error(`Invalid env variables: ${validationErrors.map(({ key, message }) => `${key}: ${message}`).join(', ')}.`);
-  }
-  if (required.length) {
-    throw new Error(`Missing env variables: ${required.join(', ')}.`);
+  const errorReport = env.getErrorReport();
+  if (errorReport) {
+    console.error(errorReport);
+    process.exit(1);
   }
 
-  validateConfig(config);
+  validateApplicationConfig(config);
   return config;
 };

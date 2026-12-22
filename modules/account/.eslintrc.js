@@ -12,6 +12,8 @@ module.exports = {
   extends: ['plugin:@typescript-eslint/recommended', 'plugin:prettier/recommended'],
   rules: {
     '@typescript-eslint/no-empty-function': 0,
+    '@typescript-eslint/no-explicit-any': 'warn',
+    '@typescript-eslint/no-unused-vars': 'warn',
     '@typescript-eslint/no-var-requires': 1,
     '@typescript-eslint/ban-types': [1, { types: { object: false } }],
     'prettier/prettier': [

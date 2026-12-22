@@ -2,7 +2,7 @@ import { SignOptions } from 'jsonwebtoken';
 import ms from 'ms';
 import { IConfig } from './interfaces';
 
-const MAX_TIMER_MS = 2147483647; // Node.js’s maximum timer delay
+export const MAX_TIMER_MS = 2147483647; // Node.js’s maximum timer delay
 
 export const tokenExpiration = (value: string, setting = 'Token expiration'): NonNullable<SignOptions['expiresIn']> => {
   const duration = typeof value === 'string' && value.trim() ? ms(value) : undefined;
@@ -12,7 +12,8 @@ export const tokenExpiration = (value: string, setting = 'Token expiration'): No
   return value as NonNullable<SignOptions['expiresIn']>;
 };
 
-export const validateConfig = (config: IConfig): void => {
+// Environment parsing already enforces these bounds; direct server callers also need them.
+export const validateNumericConfig = (config: IConfig): void => {
   if (!Number.isInteger(config.port) || config.port < 0 || config.port > 65535) {
     throw new Error('PORT must be an integer between 0 and 65535');
   }
@@ -28,7 +29,9 @@ export const validateConfig = (config: IConfig): void => {
       throw new Error(`${name} must be an integer between 1 and ${MAX_TIMER_MS} milliseconds`);
     }
   }
+};
 
+export const validateApplicationConfig = (config: IConfig): void => {
   tokenExpiration(config.authToken.expiresIn, 'AUTH_TOKEN_EXPIRES_IN');
   if (config.refreshToken) {
     tokenExpiration(config.refreshToken.expiresIn, 'REFRESH_TOKEN_EXPIRES_IN');

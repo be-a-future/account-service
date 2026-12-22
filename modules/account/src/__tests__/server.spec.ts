@@ -54,4 +54,24 @@ describe('server lifecycle', () => {
     await expect(start({ ...config, ldap: { ...config.ldap, loginTimeout: 0 } })).rejects.toThrow('LDAP_LOGIN_TIMEOUT');
     expect(apolloStart).not.toHaveBeenCalled();
   });
+
+  it('rejects invalid ports supplied directly before starting Apollo', async () => {
+    const apolloStart = jest.spyOn(ApolloServer.prototype, 'start');
+    await expect(start({ ...config, port: 65536 })).rejects.toThrow('PORT');
+    expect(apolloStart).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid token durations supplied directly before starting Apollo', async () => {
+    const apolloStart = jest.spyOn(ApolloServer.prototype, 'start');
+    await expect(start({ ...config, authToken: { ...config.authToken, expiresIn: '500ms' } })).rejects.toThrow('AUTH_TOKEN_EXPIRES_IN');
+    expect(apolloStart).not.toHaveBeenCalled();
+  });
+
+  it('rejects insecure cross-site cookies supplied directly before starting Apollo', async () => {
+    const apolloStart = jest.spyOn(ApolloServer.prototype, 'start');
+    await expect(
+      start({ ...config, refreshToken: { secret: 'secret', expiresIn: '1d', cookieName: 'refreshToken', cookieSameSite: 'none', cookieSecure: false } }),
+    ).rejects.toThrow('SameSite=None require Secure=true');
+    expect(apolloStart).not.toHaveBeenCalled();
+  });
 });

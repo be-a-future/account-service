@@ -6,7 +6,8 @@ module.exports = {
   rootDir: '.',
   roots: ['<rootDir>/src', '<rootDir>/test'],
   collectCoverageFrom: ['src/**/*.ts', '!src/**/__tests__/**', '!src/generated/**'],
-  globals: {
-    'ts-jest': { tsconfig: '<rootDir>/tsconfig.test.json' },
+  transform: {
+    ...config.transform,
+    '.+\\.tsx?$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.test.json' }],
   },
 };

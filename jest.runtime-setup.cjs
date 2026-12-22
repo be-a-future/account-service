@@ -1,4 +1,4 @@
-// Jest 27 does not expose Node's Web Crypto global inside its sandbox.
+// Expose Node's native Web Crypto when it is missing from the test sandbox.
 if (!globalThis.crypto) {
   Object.defineProperty(globalThis, 'crypto', {
     value: require('node:crypto').webcrypto,

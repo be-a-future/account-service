@@ -1,6 +1,7 @@
 import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from '@bafx/utils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
+import { Socket } from 'net';
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 
@@ -21,7 +22,8 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorr
 
     const failed = (error: Error) => {
       removeConnectionListeners();
-
+      // ldapjs can finish TCP setup after destroy(), before it owns the socket.
+      client.once('connect', (socket?: Socket) => socket?.destroy());
       client.destroy();
       resolve(Left(error));
     };

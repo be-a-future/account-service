@@ -165,6 +165,9 @@ describe('LDAP connection cleanup', () => {
     client.emit('connectTimeout', error);
     expect(await pending).toEqual(Left(error));
     expect(client.destroy).toHaveBeenCalledTimes(1);
+    const socket = { destroy: jest.fn() };
+    client.emit('connect', socket);
+    expect(socket.destroy).toHaveBeenCalledTimes(1);
     expect(client.listenerCount('connect')).toBe(0);
   });
 
@@ -192,6 +195,19 @@ describe('LDAP connection cleanup', () => {
     client.emit('connect');
     expect(await pending).toEqual(Left(new Error('LDAP connection aborted')));
     expect(create).toHaveBeenCalledTimes(1);
+    expect(client.destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes a socket that connects after cancellation', async () => {
+    const controller = new AbortController();
+    const client = mockClient();
+    jest.spyOn(ldap, 'createClient').mockReturnValue(client as unknown as Client);
+    const pending = getClient(clientMockSettings, logger, { url: 'ldap://first' }, controller.signal);
+    controller.abort();
+    expect(await pending).toEqual(Left(new Error('LDAP connection aborted')));
+    const socket = { destroy: jest.fn() };
+    client.emit('connect', socket);
+    expect(socket.destroy).toHaveBeenCalledTimes(1);
     expect(client.destroy).toHaveBeenCalledTimes(1);
   });
 });

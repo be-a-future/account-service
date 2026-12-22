@@ -16,7 +16,7 @@ import { refreshToken } from './modules/token/refreshToken';
 import { isLdapReady } from './readiness';
 import { schema } from './schema';
 import { anonymize } from './utils';
-import { validateConfig } from './validation';
+import { validateApplicationConfig, validateNumericConfig } from './validation';
 
 export interface IApplication {
   readonly httpServer: http.Server;
@@ -24,7 +24,8 @@ export interface IApplication {
 }
 
 const server = async (config: IConfig): Promise<IApplication> => {
-  validateConfig(config);
+  validateNumericConfig(config);
+  validateApplicationConfig(config);
   const logger = getLogger(config.logger);
   const log = applyOperationName('index', applyTraceIdAndCorrelationId(generateTraceId(), generateTraceId(), logger));
   const app = express();

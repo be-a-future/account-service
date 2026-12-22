@@ -84,17 +84,34 @@ describe('liveness and LDAP readiness', () => {
     const application = await start({ ...config, ldap: { ...config.ldap, serverUrl, searchTimeout: 60000 } });
     const probe = fetch('http://127.0.0.1:3000/ready');
     const socket = await accepted;
-    socket.resume();
     socket.on('error', () => undefined);
-    const fallback = jest.fn(() => socket.destroy());
-    socket.setTimeout(1500, fallback);
-    const closed = new Promise<void>((resolve) => socket.once('close', () => resolve()));
+    // Acceptance precedes the LDAP client's connect callback. Wait for the bind
+    // bytes so this test cancels an active bind rather than a pending connect.
+    const binding = new Promise<void>((resolve, reject) => {
+      const deadline = setTimeout(() => reject(new Error('Readiness did not send its bind request')), 3000);
+      const closedEarly = () => {
+        clearTimeout(deadline);
+        reject(new Error('Readiness socket closed before binding'));
+      };
+      socket.once('close', closedEarly);
+      socket.once('data', () => {
+        clearTimeout(deadline);
+        socket.removeListener('close', closedEarly);
+        resolve();
+      });
+    });
+    socket.resume();
     try {
-      const stopped = application.stop();
-      const response = await probe;
+      await binding;
+      const closed = new Promise<void>((resolve, reject) => {
+        const deadline = setTimeout(() => reject(new Error('Readiness socket stayed open after shutdown')), 3000);
+        socket.once('close', () => {
+          clearTimeout(deadline);
+          resolve();
+        });
+      });
+      const [response] = await Promise.all([probe, application.stop(), closed]);
       expect(response.status).toBe(503);
-      await Promise.all([stopped, closed]);
-      expect(fallback).not.toHaveBeenCalled();
       expect(socket.destroyed).toBe(true);
     } finally {
       socket.destroy();

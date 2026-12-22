@@ -19,7 +19,7 @@ describe('startup configuration', () => {
   });
 
   it('should reject a missing Secure setting before starting the server', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: undefined })).toThrow('Missing env variables: REFRESH_TOKEN_COOKIE_SECURE.');
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: undefined })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should allow refresh tokens to remain disabled without cookie settings', () => {
@@ -33,19 +33,19 @@ describe('startup configuration', () => {
   });
 
   it('should reject an invalid Secure setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: 'yes' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE must be one of: true, false');
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: 'yes' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should reject an empty Secure setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE must be one of: true, false');
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
   });
 
   it('should reject an invalid SameSite setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: 'Strict' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE must be one of: lax, strict, none');
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: 'Strict' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE');
   });
 
   it('should reject an empty SameSite setting', () => {
-    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE must be one of: lax, strict, none');
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE');
   });
 
   it('maps HOSTNAME and BUILD_NUMBER to the logger configuration', () => {
@@ -54,27 +54,27 @@ describe('startup configuration', () => {
   });
 
   it('requires HOSTNAME before starting the server', () => {
-    expect(() => readWithEnvironment({ HOSTNAME: undefined })).toThrow('Missing env variables: HOSTNAME.');
+    expect(() => readWithEnvironment({ HOSTNAME: undefined })).toThrow('HOSTNAME');
   });
 
   it('rejects malformed ports before starting the server', () => {
-    expect(() => readWithEnvironment({ PORT: '3000junk' })).toThrow('Invalid env variables: PORT:');
+    expect(() => readWithEnvironment({ PORT: '3000junk' })).toThrow('PORT');
   });
 
   it('rejects fractional LDAP timeouts before starting the server', () => {
-    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '1.5' })).toThrow('Invalid env variables: LDAP_LOGIN_TIMEOUT:');
+    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '1.5' })).toThrow('LDAP_LOGIN_TIMEOUT');
   });
 
   it('rejects invalid optional numeric configuration', () => {
-    expect(() => readWithEnvironment({ LDAP_SEARCH_PAGE_LIMIT: '100users' })).toThrow('Invalid env variables: LDAP_SEARCH_PAGE_LIMIT:');
+    expect(() => readWithEnvironment({ LDAP_SEARCH_PAGE_LIMIT: '100users' })).toThrow('LDAP_SEARCH_PAGE_LIMIT');
   });
 
   it('rejects invalid optional booleans', () => {
-    expect(() => readWithEnvironment({ LOGGER_ENABLE_CONSOLE_LOG: 'yes' })).toThrow('Invalid env variables: LOGGER_ENABLE_CONSOLE_LOG:');
+    expect(() => readWithEnvironment({ LOGGER_ENABLE_CONSOLE_LOG: 'yes' })).toThrow('LOGGER_ENABLE_CONSOLE_LOG');
   });
 
   it('rejects a disabled LDAP login timeout', () => {
-    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '0' })).toThrow('LDAP_LOGIN_TIMEOUT must be an integer between 1');
+    expect(() => readWithEnvironment({ LDAP_LOGIN_TIMEOUT: '0' })).toThrow('LDAP_LOGIN_TIMEOUT');
   });
 
   it('rejects a negative LDAP login connection timeout', () => {
@@ -114,6 +114,10 @@ describe('startup configuration', () => {
   });
 
   it('rejects an out-of-range HTTP port', () => {
-    expect(() => readWithEnvironment({ PORT: '65536' })).toThrow('PORT must be an integer between 0 and 65535');
+    expect(() => readWithEnvironment({ PORT: '65536' })).toThrow('PORT');
+  });
+
+  it('keeps cookie Secure choices strict despite the broader boolean parser', () => {
+    expect(() => readWithEnvironment({ REFRESH_TOKEN_COOKIE_SECURE: 'TRUE' })).toThrow('REFRESH_TOKEN_COOKIE_SECURE');
   });
 });

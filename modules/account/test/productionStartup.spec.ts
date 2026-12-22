@@ -140,7 +140,7 @@ describe('compiled production startup', () => {
     const app = await application;
     await expect(exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, AUTH_TOKEN_SECRET: undefined }, timeout: 5000 })).rejects.toMatchObject({
       code: 1,
-      stderr: expect.stringContaining('Missing env variables: AUTH_TOKEN_SECRET.'),
+      stderr: expect.stringMatching(/Invalid environment configuration[\s\S]*AUTH_TOKEN_SECRET/),
     });
   });
 
@@ -159,7 +159,7 @@ describe('compiled production startup', () => {
     const app = await application;
     await expect(exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, PORT: '3000junk' }, timeout: 5000 })).rejects.toMatchObject({
       code: 1,
-      stderr: expect.stringContaining('Invalid env variables: PORT:'),
+      stderr: expect.stringMatching(/Invalid environment configuration[\s\S]*PORT/),
     });
   });
 

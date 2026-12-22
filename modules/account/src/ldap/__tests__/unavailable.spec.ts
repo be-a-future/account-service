@@ -1,6 +1,6 @@
 import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { createServer, Socket } from 'net';
+import { Socket, createServer } from 'net';
 import { config } from '../../../test/helpers';
 import { close, listen, unavailableLdapUrl } from '../../../test/ldapSockets';
 import sdk from '../sdk';
