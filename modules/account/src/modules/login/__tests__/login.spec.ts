@@ -4,6 +4,20 @@ import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, l
 import { IVerifiedToken } from '../../token/interfaces';
 
 describe('login', () => {
+  it('authenticates with only public attributes requested', async () => {
+    const app = await start(config);
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [ldapUser]);
+    try {
+      const response = await loginQuery(ldapUser.username, ldapUser.password, ['displayName', 'mail', 'memberOf']);
+      const { data } = await response.json();
+      expect(data.login.username).toBe(ldapUser.username);
+      expect(data.login.key).toBeUndefined();
+    } finally {
+      await close(app);
+      await ldapServer.close();
+    }
+  });
+
   it('returns error when invalid password', async () => {
     const app = await start(config);
     const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, memberOf: ['CN=admin,CN=Groups,DC=example,DC=com', 'CN=users,CN=Groups,DC=example,DC=com'] }]);

@@ -10,7 +10,7 @@ const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', logger
 describe('LDAP socket failures', () => {
   it('returns a connection error when the login server is unavailable', async () => {
     const serverUrl = await unavailableLdapUrl();
-    const result = await sdk({ ...config, ldap: { ...config.ldap, serverUrl, loginConnectionTimeout: 200 } }).login(logger, 'password');
+    const result = await sdk({ ...config, ldap: { ...config.ldap, serverUrl, loginConnectionTimeout: 200 } }).login(logger, 'password', { filter: '(objectClass=*)' });
     expect(isLeft(result)).toBe(true);
     expect(result.value).toMatchObject({ code: 'ECONNREFUSED' });
   });

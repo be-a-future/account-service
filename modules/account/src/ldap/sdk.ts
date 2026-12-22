@@ -20,6 +20,16 @@ const getBindUsername = (objectName: Nullable<string>, distinguishedName: Option
 const sdk = (config: IConfig): ILdapSDK => ({
   login: async <T extends { [key: string]: string[] }>(logger: ILoggerWithTraceIdAndCorrelationId, password: string, options?: ILdapOptions): Promise<Maybe<T>> => {
     const log = applyOperationName('login', logger);
+    if (!password) {
+      return Left(new Error('Login password must not be empty'));
+    }
+    if (!options?.filter.trim()) {
+      return Left(new Error('Login LDAP filter must not be empty'));
+    }
+    const searchOptions: ILdapOptions = {
+      ...options,
+      attributes: options.attributes?.length ? Array.from(new Set([...options.attributes, 'distinguishedName', ...(config.groupsAllowList ? ['memberOf'] : [])])) : undefined,
+    };
     const client = await getClient(config.ldap, logger, {
       url: config.ldap.serverUrl,
       timeout: config?.ldap.loginTimeout,
@@ -30,7 +40,7 @@ const sdk = (config: IConfig): ILdapSDK => ({
       return client;
     }
     try {
-      const results = await bindAndSearch(config.ldap, logger, client.value, options);
+      const results = await bindAndSearch(config.ldap, logger, client.value, searchOptions);
       if (isLeft(results)) {
         return results;
       }

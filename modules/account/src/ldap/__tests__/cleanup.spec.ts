@@ -11,7 +11,7 @@ const client = {} as Client;
 afterEach(() => jest.restoreAllMocks());
 
 describe.each(['login', 'search'] as const)('%s cleanup', (operation) => {
-  const run = () => (operation === 'login' ? sdk(config).login(logger, 'password') : sdk(config).search(logger, { filter: '(objectClass=*)' }));
+  const run = () => (operation === 'login' ? sdk(config).login(logger, 'password', { filter: '(objectClass=*)' }) : sdk(config).search(logger, { filter: '(objectClass=*)' }));
 
   beforeEach(() => {
     jest.spyOn(methods, 'getClient').mockResolvedValue(Right(client));
