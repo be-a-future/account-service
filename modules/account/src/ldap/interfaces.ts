@@ -1,5 +1,5 @@
+import { Maybe } from '@bafx/utils';
 import { ILoggerWithTraceId } from '@falsy/logger';
-import { Maybe } from 'fputils';
 import { ILdapOptions } from '../interfaces';
 
 export interface ILdapSDK {

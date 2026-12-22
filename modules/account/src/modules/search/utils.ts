@@ -1,5 +1,5 @@
+import { either, Left, Maybe, Right } from '@bafx/utils';
 import { applyFunctionName } from '@falsy/logger';
-import { either, Left, Maybe, Right } from 'fputils';
 import { Attributes, IContext, ILdapOptions } from '../../interfaces';
 import { IPostProcess } from '../postProcess/interfaces';
 import { doPostProcess } from '../postProcess/postProcess';

@@ -1,6 +1,6 @@
+import { isLeft, Left, Maybe, pipe, Right } from '@bafx/utils';
 import { applyFunctionName, applyTraceId, ILogger, ILoggerWithTraceId } from '@falsy/logger';
 import { Request, Response } from 'express';
-import { isLeft, Left, Maybe, pipe, Right } from 'fputils';
 import { IConfig, IRefreshTokenConfig } from '../../interfaces';
 import { anonymize } from '../../utils';
 import { setRefreshTokenCookie } from './cookies';

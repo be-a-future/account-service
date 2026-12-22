@@ -1,5 +1,5 @@
+import { isLeft, isRight } from '@bafx/utils';
 import { applyTraceId, loggerMocked } from '@falsy/logger';
-import { isLeft, isRight } from 'fputils';
 import { IServerConfig, serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
 import { config } from '../../../test/helpers';

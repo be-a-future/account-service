@@ -1,4 +1,4 @@
-import { pipe } from 'fputils';
+import { pipe } from '@bafx/utils';
 import { getEnvironment } from './environment';
 import { IConfig } from './interfaces';
 import server from './server';

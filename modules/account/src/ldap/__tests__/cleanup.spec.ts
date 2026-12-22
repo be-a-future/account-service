@@ -1,5 +1,5 @@
+import { Left, Right } from '@bafx/utils';
 import { applyTraceId, loggerMocked } from '@falsy/logger';
-import { Left, Right } from 'fputils';
 import { Client, SearchEntry } from 'ldapjs';
 import { config } from '../../../test/helpers';
 import * as methods from '../methods';

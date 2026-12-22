@@ -1,5 +1,5 @@
-import { Either, isLeft, Left, Maybe, Right } from 'fputils';
-import { decode, sign, verify } from 'jsonwebtoken';
+import { Either, isLeft, Left, Maybe, Right } from '@bafx/utils';
+import { decode, sign, SignOptions, verify } from 'jsonwebtoken';
 import { ITokenConfig, IUser } from '../../interfaces';
 import { IToken, IVerifiedToken } from './interfaces';
 
@@ -23,7 +23,8 @@ const getAuthorizationToken = (authorization?: string): Maybe<string> => {
 export const tokenUtils = () => {
   return {
     createToken: (user: IUser, { secret, expiresIn }: ITokenConfig): Either<string, IToken> => {
-      const token = sign(user, secret, { expiresIn });
+      // Duration strings come from configuration; jsonwebtoken validates them at runtime.
+      const token = sign(user, secret, { expiresIn: expiresIn as SignOptions['expiresIn'] });
       const decoded = decode(token, { json: true });
       if (decoded?.exp) {
         return Right({ token, expiresIn: new Date(decoded.exp * 1000).toUTCString() });

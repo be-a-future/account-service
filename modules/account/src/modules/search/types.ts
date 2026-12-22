@@ -1,4 +1,4 @@
-import { Nullable } from 'fputils';
+import { Nullable } from '@bafx/utils';
 import { inputObjectType, objectType, unionType } from 'nexus';
 import path from 'path';
 import { ScopeEnum } from '../../types';

@@ -1,4 +1,4 @@
-import { head, Left, Maybe, Optional, pipe, Right } from 'fputils';
+import { head, Left, Maybe, Optional, pipe, Right } from '@bafx/utils';
 import { AttributeJson } from 'ldapjs';
 import { IConfig, IUser } from '../interfaces';
 import { beautifyGroup } from '../modules/postProcess/postProcess';

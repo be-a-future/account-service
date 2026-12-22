@@ -1,5 +1,5 @@
+import { isLeft } from '@bafx/utils';
 import { applyFunctionName } from '@falsy/logger';
-import { isLeft } from 'fputils';
 import { GraphQLError } from 'graphql';
 import { objectType, queryField } from 'nexus';
 import { IContext, IUser } from '../../interfaces';

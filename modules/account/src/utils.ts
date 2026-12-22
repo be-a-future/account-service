@@ -1,6 +1,6 @@
+import { curry, IRight, Left, Maybe, Optional, pipe, Right } from '@bafx/utils';
 import { applyFunctionName, ILoggerWithTraceIdAndFunctionName } from '@falsy/logger';
 import crypto from 'crypto';
-import { curry, IRight, Left, Maybe, Optional, pipe, Right } from 'fputils';
 import { IConfig, IContext, ILdapOptions, IUser } from './interfaces';
 
 export const anonymize = (config: IConfig) => (fullMessage: string, anonymizedMessage: string) => {

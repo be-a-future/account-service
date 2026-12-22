@@ -1,5 +1,5 @@
+import { isRight } from '@bafx/utils';
 import { applyTraceId, loggerMocked } from '@falsy/logger';
-import { isRight } from 'fputils';
 import { serverMock } from 'ldap-mock';
 import { config } from '../../../test/helpers';
 import activeDirectoryClient from '../sdk';

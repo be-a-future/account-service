@@ -1,13 +1,13 @@
 import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { expressMiddleware } from '@as-integrations/express4';
+import { pipe } from '@bafx/utils';
 import { applyFunctionName, applyTraceId, getLogger } from '@falsy/logger';
 import { createTerminus } from '@godaddy/terminus';
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
 import cors, { CorsOptions } from 'cors';
 import express from 'express';
-import { pipe } from 'fputils';
 import http from 'http';
 import { setRefreshToken } from './apolloPlugins';
 import { IConfig, IContext } from './interfaces';

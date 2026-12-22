@@ -1,5 +1,5 @@
+import { head, isLeft, Left, Maybe, Nullable, Optional, Right } from '@bafx/utils';
 import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
-import { head, isLeft, Left, Maybe, Nullable, Optional, Right } from 'fputils';
 import { IConfig, ILdapOptions } from '../interfaces';
 import { hasUserAllowedGroup } from './allowGroups';
 import { ILdapSDK } from './interfaces';

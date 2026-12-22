@@ -1,4 +1,4 @@
-import { head, Optional, pipe } from 'fputils';
+import { head, Optional, pipe } from '@bafx/utils';
 import { GraphQLResolveInfo, Location, NameNode } from 'graphql';
 
 interface ITypeCondition {

@@ -1,4 +1,4 @@
-import { either, isLeft, Left, Maybe, Right, tryCatch } from 'fputils';
+import { either, isLeft, Left, Maybe, Right, tryCatch } from '@bafx/utils';
 import { IContext } from '../../interfaces';
 import { notEmpty } from '../../utils';
 import { IPostProcess } from '../postProcess/interfaces';

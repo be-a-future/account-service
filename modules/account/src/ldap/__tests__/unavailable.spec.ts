@@ -1,5 +1,5 @@
+import { isLeft } from '@bafx/utils';
 import { applyTraceId, loggerMocked } from '@falsy/logger';
-import { isLeft } from 'fputils';
 import { createServer, Socket } from 'net';
 import { config } from '../../../test/helpers';
 import { close, listen, unavailableLdapUrl } from '../../../test/ldapSockets';

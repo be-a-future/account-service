@@ -1,6 +1,6 @@
+import { Left, Right } from '@bafx/utils';
 import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { EventEmitter } from 'events';
-import { Left, Right } from 'fputils';
 import ldap, { Client } from 'ldapjs';
 import { getClient } from '../methods';
 import { clientMockSettings } from './mocks';

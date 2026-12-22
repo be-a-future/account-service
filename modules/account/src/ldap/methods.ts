@@ -1,5 +1,5 @@
+import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from '@bafx/utils';
 import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
-import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from 'fputils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';

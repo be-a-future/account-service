@@ -1,5 +1,5 @@
+import { isLeft } from '@bafx/utils';
 import { applyFunctionName } from '@falsy/logger';
-import { isLeft } from 'fputils';
 import { inputObjectType, objectType, stringArg, unionType } from 'nexus';
 import { IUser } from '../../interfaces';
 import { ScopeEnum } from '../../types';
