@@ -1,7 +1,7 @@
-import { applyOperationName } from '@bafx/logger';
 import { isLeft, Optional, pipe } from '@bafx/utils';
 import { nonNull, queryField } from 'nexus';
 import { ILdapOptions } from '../../interfaces';
+import { withLogger } from '../../logger';
 import { toAccountError } from '../accountError/tools';
 import { IAccountError } from '../accountError/types';
 import { IPostProcess } from '../postProcess/interfaces';
@@ -11,9 +11,7 @@ import { ILoginResponse, LoginInput, LoginResponse } from './types';
 export const LoginQuery = queryField('login', {
   type: LoginResponse,
   args: { login: nonNull(LoginInput) },
-  resolve: async (parent, args, context): Promise<IAccountError | ILoginResponse> => {
-    const logger = applyOperationName('LoginQuery', context.loggerWithTraceId);
-
+  resolve: withLogger('LoginQuery', async (parent, args, context, logger): Promise<IAccountError | ILoginResponse> => {
     const options: Optional<ILdapOptions> = args.login.options
       ? {
           filter: args.login.options.filter,
@@ -40,5 +38,5 @@ export const LoginQuery = queryField('login', {
 
     pipe(context.anonymize(`Login success for user ${result.value.username}`, 'Login succeeded'), logger.info);
     return result.value;
-  },
+  }),
 });

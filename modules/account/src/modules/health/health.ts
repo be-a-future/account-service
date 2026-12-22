@@ -1,12 +1,10 @@
-import { applyOperationName } from '@bafx/logger';
 import { queryField } from 'nexus';
-import { IContext } from '../../interfaces';
+import { withLogger } from '../../logger';
 
 export const Health = queryField('health', {
   type: 'Boolean',
-  resolve: async (parent, args, context: IContext) => {
-    const logger = applyOperationName('Health', context.loggerWithTraceId);
+  resolve: withLogger('Health', async (parent, args, context, logger) => {
     logger.info('Health check');
     return true;
-  },
+  }),
 });

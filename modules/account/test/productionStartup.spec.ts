@@ -151,4 +151,12 @@ describe('compiled production startup', () => {
       }),
     ).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('SameSite=None require Secure=true') });
   });
+
+  it('rejects malformed numbers in the compiled entry point', async () => {
+    const app = await application;
+    await expect(exec(process.execPath, [app.entryPoint], { cwd: app.directory, env: { ...app.environment, PORT: '3000junk' }, timeout: 5000 })).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('Invalid env variables: PORT:'),
+    });
+  });
 });

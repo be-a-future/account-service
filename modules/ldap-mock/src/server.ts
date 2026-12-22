@@ -1,4 +1,4 @@
-import { getEnvironmentVariables } from 'environment-setup';
+import { getEnvironmentVariables } from '@bafx/env-setup';
 import { getLogger } from '@bafx/logger';
 import activeDirectoryServer from './activeDirectoryServer';
 import { IServerConfig } from './interfaces';
@@ -19,7 +19,7 @@ if (process.env.NODE_ENV === 'development') {
 const env = getEnvironmentVariables();
 
 const config: IServerConfig = {
-  port: env.numberRequired('LDAP_PORT'),
+  port: env.integerRequired('LDAP_PORT'),
   suffix: env.stringRequired('LDAP_SUFFIX'),
   bindDN: env.stringRequired('LDAP_BIND_DN'),
   bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
@@ -30,7 +30,7 @@ const config: IServerConfig = {
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     directory: env.stringRequired('LOGGER_DIR_NAME'),
     syslogServer: env.string('LOGGER_SYSLOG_SERVER'),
-    syslogPort: env.number('LOGGER_SYSLOG_PORT'),
+    syslogPort: env.integer('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
     version: env.string('BUILD_NUMBER'),
     fileName: env.string('LOGGER_FILE_NAME'),
@@ -40,8 +40,12 @@ const config: IServerConfig = {
   usersConfigFile: env.string('USERS_CONFIG_FILE'),
 };
 
-if (env.getMissing().length) {
-  throw new Error(`Missing env variables: ${env.getMissing().join(', ')}.`);
+const { required, validationErrors } = env.getErrors();
+if (validationErrors.length) {
+  throw new Error(`Invalid env variables: ${validationErrors.map(({ key, message }) => `${key}: ${message}`).join(', ')}.`);
+}
+if (required.length) {
+  throw new Error(`Missing env variables: ${required.join(', ')}.`);
 }
 
 const server = activeDirectoryServer(config);

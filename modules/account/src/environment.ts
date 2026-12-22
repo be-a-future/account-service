@@ -1,4 +1,4 @@
-import { getEnvironmentVariables } from 'environment-setup';
+import { getEnvironmentVariables } from '@bafx/env-setup';
 
 export const getEnvironment = (environmentData?: NodeJS.ProcessEnv) => {
   const env = getEnvironmentVariables(environmentData);

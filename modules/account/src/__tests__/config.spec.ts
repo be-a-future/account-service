@@ -70,4 +70,20 @@ describe('startup cookie configuration', () => {
   it('requires HOSTNAME before starting the server', () => {
     expect(() => startWithEnvironment({ HOSTNAME: undefined })).toThrow('Missing env variables: HOSTNAME.');
   });
+
+  it('rejects malformed ports before starting the server', () => {
+    expect(() => startWithEnvironment({ PORT: '3000junk' })).toThrow('Invalid env variables: PORT:');
+  });
+
+  it('rejects fractional LDAP timeouts before starting the server', () => {
+    expect(() => startWithEnvironment({ LDAP_LOGIN_TIMEOUT: '1.5' })).toThrow('Invalid env variables: LDAP_LOGIN_TIMEOUT:');
+  });
+
+  it('rejects invalid optional numeric configuration', () => {
+    expect(() => startWithEnvironment({ LDAP_SEARCH_PAGE_LIMIT: '100users' })).toThrow('Invalid env variables: LDAP_SEARCH_PAGE_LIMIT:');
+  });
+
+  it('rejects invalid optional booleans', () => {
+    expect(() => startWithEnvironment({ LOGGER_ENABLE_CONSOLE_LOG: 'yes' })).toThrow('Invalid env variables: LOGGER_ENABLE_CONSOLE_LOG:');
+  });
 });

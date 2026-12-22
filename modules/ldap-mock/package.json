@@ -16,8 +16,8 @@
     "dev": "yarn build && NODE_ENV=development yarn start"
   },
   "dependencies": {
+    "@bafx/env-setup": "^2.0.1",
     "@bafx/logger": "^5.0.2",
-    "environment-setup": "1.0.0",
     "fputils": "^1.2.8",
     "ldapjs": "^2.3.3"
   },

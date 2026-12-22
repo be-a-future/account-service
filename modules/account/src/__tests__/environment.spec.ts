@@ -37,20 +37,20 @@ describe('environment string options', () => {
     const env = getEnvironment({ SECURE: 'true' });
     const secure: 'true' | 'false' = env.stringRequired('SECURE', { oneOf: ['true', 'false'] });
     expect(secure).toBe('true');
-    expect(env.getMissing()).toEqual([]);
+    expect(env.getErrors().required).toEqual([]);
   });
 
   it('should accept explicit required value false', () => {
     const env = getEnvironment({ SECURE: 'false' });
     const secure: 'true' | 'false' = env.stringRequired('SECURE', { oneOf: ['true', 'false'] });
     expect(secure).toBe('false');
-    expect(env.getMissing()).toEqual([]);
+    expect(env.getErrors().required).toEqual([]);
   });
 
   it('should report a missing required choice', () => {
     const env = getEnvironment({});
     env.stringRequired('SECURE', { oneOf: ['true', 'false'] });
-    expect(env.getMissing()).toEqual(['SECURE']);
+    expect(env.getErrors().required).toEqual(['SECURE']);
   });
 
   it('should reject invalid required value an empty string', () => {
@@ -88,8 +88,34 @@ describe('environment string options', () => {
     const env = getEnvironment({ NAME: 'account', ENABLED: 'false', PORT: '3000' });
     expect(env.string('NAME')).toBe('account');
     expect(env.boolean('ENABLED')).toBe(false);
-    expect(env.number('PORT')).toBe(3000);
+    expect(env.integer('PORT')).toBe(3000);
     env.stringRequired('MISSING');
-    expect(env.getMissing()).toEqual(['MISSING']);
+    expect(env.getErrors().required).toEqual(['MISSING']);
+  });
+
+  it('reports malformed required integers instead of truncating them', () => {
+    const env = getEnvironment({ PORT: '3000junk' });
+    expect(env.integerRequired('PORT')).toBeUndefined();
+    expect(env.getErrors()).toMatchObject({ required: ['PORT'], validationErrors: [{ key: 'PORT', message: expect.stringContaining('safe integer') }] });
+  });
+
+  it('reports malformed optional integers', () => {
+    const env = getEnvironment({ PAGE_LIMIT: '1.5' });
+    expect(env.integer('PAGE_LIMIT')).toBeUndefined();
+    expect(env.getErrors()).toMatchObject({ required: [], validationErrors: [{ key: 'PAGE_LIMIT' }] });
+  });
+
+  it('preserves zero and false as valid required values', () => {
+    const env = getEnvironment({ PORT: '0', ENABLED: 'false' });
+    expect(env.integerRequired('PORT')).toBe(0);
+    expect(env.booleanRequired('ENABLED')).toBe(false);
+    expect(env.getErrors()).toEqual({ required: [], validationErrors: [] });
+  });
+
+  it('accepts the new numeric and case-insensitive boolean forms', () => {
+    const env = getEnvironment({ ENABLED: ' 1 ', DISABLED: 'FALSE' });
+    expect(env.boolean('ENABLED')).toBe(true);
+    expect(env.boolean('DISABLED')).toBe(false);
+    expect(env.getErrors().validationErrors).toEqual([]);
   });
 });

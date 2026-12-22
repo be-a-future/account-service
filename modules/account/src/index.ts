@@ -18,7 +18,7 @@ if (process.env.NODE_ENV === 'development') {
 const env = getEnvironment();
 
 const config: IConfig = {
-  port: env.numberRequired('PORT'),
+  port: env.integerRequired('PORT'),
   usersAllowList: pipeCond(env.string('USERS_ALLOW_LIST'), toList),
   groupsAllowList: pipeCond(env.string('GROUPS_ALLOW_LIST'), toList),
   ldap: {
@@ -27,11 +27,11 @@ const config: IConfig = {
     bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
     suffix: env.stringRequired('LDAP_SUFFIX'),
     usersBaseDN: env.stringRequired('LDAP_USERS_BASE_DN'),
-    loginTimeout: env.numberRequired('LDAP_LOGIN_TIMEOUT'),
-    loginConnectionTimeout: env.numberRequired('LDAP_LOGIN_CONNECTION_TIMEOUT'),
-    searchTimeout: env.numberRequired('LDAP_SEARCH_TIMEOUT'),
-    searchConnectionTimeout: env.numberRequired('LDAP_SEARCH_CONNECTION_TIMEOUT'),
-    searchPageSize: env.number('LDAP_SEARCH_PAGE_LIMIT'),
+    loginTimeout: env.integerRequired('LDAP_LOGIN_TIMEOUT'),
+    loginConnectionTimeout: env.integerRequired('LDAP_LOGIN_CONNECTION_TIMEOUT'),
+    searchTimeout: env.integerRequired('LDAP_SEARCH_TIMEOUT'),
+    searchConnectionTimeout: env.integerRequired('LDAP_SEARCH_CONNECTION_TIMEOUT'),
+    searchPageSize: env.integer('LDAP_SEARCH_PAGE_LIMIT'),
   },
   authToken: {
     secret: env.stringRequired('AUTH_TOKEN_SECRET'),
@@ -56,7 +56,7 @@ const config: IConfig = {
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     directory: env.stringRequired('LOGGER_DIR_NAME'),
     syslogServer: env.string('LOGGER_SYSLOG_SERVER'),
-    syslogPort: env.number('LOGGER_SYSLOG_PORT'),
+    syslogPort: env.integer('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
     version: env.string('BUILD_NUMBER'),
     environment: env.stringRequired('ENVIRONMENT'),
@@ -67,8 +67,12 @@ const config: IConfig = {
   allowedOriginsList: pipeCond(env.string('ALLOWED_ORIGIN_LIST'), toList),
 };
 
-if (env.getMissing().length) {
-  throw new Error(`Missing env variables: ${env.getMissing().join(', ')}.`);
+const { required, validationErrors } = env.getErrors();
+if (validationErrors.length) {
+  throw new Error(`Invalid env variables: ${validationErrors.map(({ key, message }) => `${key}: ${message}`).join(', ')}.`);
+}
+if (required.length) {
+  throw new Error(`Missing env variables: ${required.join(', ')}.`);
 }
 
 if (config.refreshToken?.cookieSameSite === 'none' && !config.refreshToken.cookieSecure) {

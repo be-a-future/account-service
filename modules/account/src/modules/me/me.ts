@@ -1,9 +1,9 @@
-import { applyOperationName } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
 import { GraphQLError } from 'graphql';
 import { objectType, queryField } from 'nexus';
-import { IContext, IUser } from '../../interfaces';
+import { IUser } from '../../interfaces';
 import { hasUserAllowedGroup } from '../../ldap/allowGroups';
+import { withLogger } from '../../logger';
 import { checkUserAllowance } from '../../utils';
 import { toAccountError } from '../accountError/tools';
 import { UserAttributes } from '../search/types';
@@ -19,9 +19,7 @@ const User = objectType({
 
 export const Me = queryField('me', {
   type: User,
-  resolve: async (parent, args, context: IContext): Promise<IUser> => {
-    const logger = applyOperationName('Me', context.loggerWithTraceId);
-
+  resolve: withLogger('Me', async (parent, args, context, logger): Promise<IUser> => {
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);
       throw new GraphQLError(context.user.value.message, { extensions: { code: 'UNAUTHENTICATED' } });
@@ -39,5 +37,5 @@ export const Me = queryField('me', {
     }
 
     return context.user.value;
-  },
+  }),
 });

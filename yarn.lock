@@ -598,6 +598,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@bafx/env-setup@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@bafx/env-setup@npm:2.0.1"
+  checksum: 1c0c9138875da39e401a36f54ff91007828f93d2342bd3bcb15c4e6dc24a73a3ff0e13590af67b3729b23be3d5898c987b86ecc7557cb9d4cb9184069253c268
+  languageName: node
+  linkType: hard
+
 "@bafx/logger@npm:^5.0.2":
   version: 5.0.2
   resolution: "@bafx/logger@npm:5.0.2"
@@ -1728,6 +1735,7 @@ __metadata:
   dependencies:
     "@apollo/server": ^5.5.5
     "@as-integrations/express4": ^1.1.2
+    "@bafx/env-setup": ^2.0.1
     "@bafx/logger": ^5.0.2
     "@bafx/utils": 1.0.2
     "@godaddy/terminus": ^4.10.2
@@ -1748,7 +1756,6 @@ __metadata:
     copyfiles: ^2.4.1
     cors: ^2.8.5
     dotenv: ^16.0.2
-    environment-setup: ^1.0.0
     eslint: 8.18.0
     eslint-config-prettier: ^8.5.0
     eslint-plugin-prettier: ^4.0.0
@@ -2952,15 +2959,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"environment-setup@npm:1.0.0, environment-setup@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "environment-setup@npm:1.0.0"
-  dependencies:
-    fputils: ^1.2.10
-  checksum: 426739860de22282eec2b2a5127ea800ed03a74a0e59b5bad1fecfd75ce03911d04031fe62eeec8dace5999a77bf6fcca365d706445056f935529acaa09f8b62
-  languageName: node
-  linkType: hard
-
 "err-code@npm:^2.0.2":
   version: 2.0.3
   resolution: "err-code@npm:2.0.3"
@@ -3500,7 +3498,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fputils@npm:^1.2.10, fputils@npm:^1.2.8":
+"fputils@npm:^1.2.8":
   version: 1.2.10
   resolution: "fputils@npm:1.2.10"
   checksum: dd7943378d3862e09c69f4acba2dea40c972cfb3ba0de196daea366036bd975ed8e3ddf225104b8b8c76e5f9bdf5c6862fc0bea1a0c15ca7e5d7266f3d9eb662
@@ -4884,11 +4882,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "ldap-mock@workspace:modules/ldap-mock"
   dependencies:
+    "@bafx/env-setup": ^2.0.1
     "@bafx/logger": ^5.0.2
     "@types/jest": ^27.4.1
     "@types/ldapjs": ^2.2.2
     copyfiles: ^2.4.1
-    environment-setup: 1.0.0
     fputils: ^1.2.8
     jest: ^27.5.1
     jest-junit: ^13.0.0
