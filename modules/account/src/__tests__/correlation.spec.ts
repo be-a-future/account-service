@@ -15,7 +15,9 @@ describe('HTTP correlation IDs', () => {
       const response = await fetch('http://127.0.0.1:3000/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Trace-Id': 'login-trace', 'X-Correlation-Id': 'login-correlation' },
-        body: JSON.stringify({ query: 'query { login(login: { username: "ldap-user", password: "password" }) { ... on AccountError { key } } }' }),
+        body: JSON.stringify({
+          query: 'query { login(login: { username: "ldap-user", password: "password", options: { filter: "(userPrincipalName={0})" } }) { ... on AccountError { key } } }',
+        }),
       });
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ data: { login: { key: 'data' } } });
