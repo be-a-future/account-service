@@ -1,6 +1,6 @@
 import { applyFunctionName } from '@falsy/logger';
-import { AuthenticationError } from 'apollo-server-core';
 import { isLeft } from 'fputils';
+import { GraphQLError } from 'graphql';
 import { nonNull, queryField } from 'nexus';
 import { Attributes, ILdapOptions } from '../../interfaces';
 import { toAccountError } from '../accountError/tools';
@@ -17,7 +17,7 @@ export const SearchQuery = queryField('search', {
 
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);
-      throw new AuthenticationError(context.user.value.message);
+      throw new GraphQLError(context.user.value.message, { extensions: { code: 'UNAUTHENTICATED' } });
     }
 
     const options: ILdapOptions = { filter: args.search.filter, scope: args.search.scope || undefined, attributes: getSearchQueryAttributes(info) };

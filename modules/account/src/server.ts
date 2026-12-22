@@ -1,10 +1,11 @@
+import { ApolloServer } from '@apollo/server';
+import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
+import { expressMiddleware } from '@as-integrations/express4';
 import { applyFunctionName, applyTraceId, getLogger } from '@falsy/logger';
 import { createTerminus } from '@godaddy/terminus';
-import { ApolloServerPluginDrainHttpServer } from 'apollo-server-core';
-import { ApolloServer, CorsOptions } from 'apollo-server-express';
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
-import cors from 'cors';
+import cors, { CorsOptions } from 'cors';
 import express from 'express';
 import { pipe } from 'fputils';
 import http from 'http';
@@ -65,32 +66,33 @@ const server = async (config: IConfig): Promise<http.Server> => {
     },
   });
 
-  const server = new ApolloServer({
+  const server = new ApolloServer<IContext>({
     schema,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer }), setRefreshToken],
-    context: ({ req, res }): IContext => {
-      const loggerWithTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
-      const token = tokenUtils();
-
-      return {
-        config,
-        ldapSdk: sdk(config),
-        loggerWithTraceId,
-        request: req,
-        response: res,
-        user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
-        token,
-        anonymize: anonymize(config),
-      };
-    },
   });
 
   await server.start();
-  server.applyMiddleware({
-    app,
-    path: '/',
-    cors: config.allowedOriginsList ? corsOptions : undefined,
-  });
+  app.use(
+    '/',
+    cors(config.allowedOriginsList ? corsOptions : undefined),
+    expressMiddleware(server, {
+      context: async ({ req, res }): Promise<IContext> => {
+        const loggerWithTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
+        const token = tokenUtils();
+
+        return {
+          config,
+          ldapSdk: sdk(config),
+          loggerWithTraceId,
+          request: req,
+          response: res,
+          user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
+          token,
+          anonymize: anonymize(config),
+        };
+      },
+    }),
+  );
 
   await new Promise<void>((resolve) => httpServer.listen({ port: config.port }, resolve));
   log.info(`Server started on http://localhost:${config.port}`);

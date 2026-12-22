@@ -1,6 +1,6 @@
 import { applyFunctionName } from '@falsy/logger';
-import { AuthenticationError } from 'apollo-server-core';
 import { isLeft, Optional } from 'fputils';
+import { GraphQLError } from 'graphql';
 import { nonNull, queryField } from 'nexus';
 import { toAccountError } from '../accountError/tools';
 import { IAccountError } from '../accountError/types';
@@ -20,7 +20,7 @@ export const UserGroupsQuery = queryField('userGroups', {
     const logger = applyFunctionName('user-groups', context.loggerWithTraceId);
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);
-      throw new AuthenticationError(context.user.value.message);
+      throw new GraphQLError(context.user.value.message, { extensions: { code: 'UNAUTHENTICATED' } });
     }
 
     const filter = args.search.filter;
