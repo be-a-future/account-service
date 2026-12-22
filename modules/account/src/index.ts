@@ -1,6 +1,6 @@
-import { getEnvironmentVariables } from 'environment-setup';
-import { Optional, pipe } from 'fputils';
-import { IConfig, IRefreshTokenConfig } from './interfaces';
+import { pipe } from 'fputils';
+import { getEnvironment } from './environment';
+import { IConfig } from './interfaces';
 import server from './server';
 import { pipeCond, toList } from './utils';
 
@@ -15,17 +15,7 @@ if (process.env.NODE_ENV === 'development') {
   console.info('running in DEV environment');
 }
 
-const env = getEnvironmentVariables();
-
-const getRefreshTokenConfig = (): Optional<IRefreshTokenConfig> => {
-  const cookieName = env.string('REFRESH_TOKEN_COOKIE_NAME');
-  const secret = env.string('REFRESH_TOKEN_SECRET');
-  const expiresIn = env.string('REFRESH_TOKEN_EXPIRES_IN');
-  if (cookieName && secret && expiresIn) {
-    return { cookieName, secret, expiresIn };
-  }
-  return undefined;
-};
+const env = getEnvironment();
 
 const config: IConfig = {
   port: env.numberRequired('PORT'),
@@ -47,7 +37,16 @@ const config: IConfig = {
     secret: env.stringRequired('AUTH_TOKEN_SECRET'),
     expiresIn: env.stringRequired('AUTH_TOKEN_EXPIRES_IN'),
   },
-  refreshToken: getRefreshTokenConfig(),
+  refreshToken:
+    env.string('REFRESH_TOKEN_COOKIE_NAME') && env.string('REFRESH_TOKEN_SECRET') && env.string('REFRESH_TOKEN_EXPIRES_IN')
+      ? {
+          cookieName: env.stringRequired('REFRESH_TOKEN_COOKIE_NAME'),
+          secret: env.stringRequired('REFRESH_TOKEN_SECRET'),
+          expiresIn: env.stringRequired('REFRESH_TOKEN_EXPIRES_IN'),
+          cookieSameSite: env.string('REFRESH_TOKEN_COOKIE_SAME_SITE', { oneOf: ['lax', 'strict', 'none'] }) ?? 'lax',
+          cookieSecure: env.stringRequired('REFRESH_TOKEN_COOKIE_SECURE', { oneOf: ['true', 'false'] }) === 'true',
+        }
+      : undefined,
   admin: {
     username: env.string('ADMIN_USER'),
     password: env.string('ADMIN_PASSWORD'),
@@ -70,6 +69,10 @@ const config: IConfig = {
 
 if (env.getMissing().length) {
   throw new Error(`Missing env variables: ${env.getMissing().join(', ')}.`);
+}
+
+if (config.refreshToken?.cookieSameSite === 'none' && !config.refreshToken.cookieSecure) {
+  throw new Error('Refresh-token cookies with SameSite=None require Secure=true');
 }
 
 server(config);

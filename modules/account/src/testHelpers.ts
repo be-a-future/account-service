@@ -57,12 +57,18 @@ export const config: IConfig = {
     secret: 'heslo2',
     expiresIn: '200s',
     cookieName: 'refreshToken',
+    cookieSecure: false,
+    cookieSameSite: 'lax',
   },
   admin: {
     username: 'Joe',
     password: 'c7ad44cbad762a5da0a452f9e854fdc1e0e7a52a38015f23f3eab1d80b931dd472634dfac71cd34ebc35d16ab7fb8a90c81f975113d6c7538dc69dd8de9077ec',
   },
-  logger: { hostname: 'localhost', serviceName: 'account', environment: 'test' },
+  logger: {
+    hostname: 'localhost',
+    serviceName: 'account',
+    environment: 'test',
+  },
   allowedOriginsList: ['http://localhost'],
 };
 
@@ -78,7 +84,10 @@ export const ldapUser: ILdapMockUser = {
 };
 
 export const ldapGroups: IGroup[] = [
-  { name: 'CN=Parent-Admins,OU=Groups,CN=example,CN=com', children: [{ name: 'CN=Child-Admins,OU=Groups,CN=example,CN=com' }] },
+  {
+    name: 'CN=Parent-Admins,OU=Groups,CN=example,CN=com',
+    children: [{ name: 'CN=Child-Admins,OU=Groups,CN=example,CN=com' }],
+  },
   { name: 'CN=Audit,OU=Groups,CN=example,CN=com' },
   { name: 'CN=Marketing,OU=Groups,CN=example,CN=com' },
 ];
@@ -173,10 +182,10 @@ export const loginQuery = async (username: string, password: string, attributes 
     headers: { 'Content-Type': 'application/json' },
   });
 
-export const refreshTokenRequest = async (refreshToken: string, refreshTokenExpiresIn?: IRefreshTokenArgs['refreshTokenExpiresIn']) =>
+export const refreshTokenRequest = async (refreshToken: string, refreshTokenExpiresIn?: IRefreshTokenArgs['refreshTokenExpiresIn'], cookieName = 'refreshToken') =>
   fetch(`http://0.0.0.0:3000/refresh_token${refreshTokenExpiresIn ? `?refreshTokenExpiresIn=${refreshTokenExpiresIn}` : ''}`, {
     headers: {
-      cookie: `refreshToken=${refreshToken}`,
+      cookie: `${cookieName}=${refreshToken}`,
     },
   });
 

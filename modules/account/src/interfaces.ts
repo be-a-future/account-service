@@ -16,6 +16,8 @@ export interface IRefreshTokenConfig {
   secret: string;
   expiresIn: string;
   cookieName: string;
+  cookieSecure: boolean;
+  cookieSameSite: 'lax' | 'strict' | 'none';
 }
 
 export interface IConfig {
@@ -39,6 +41,7 @@ export type Attributes = { [key: string]: string[] };
 export interface IContext {
   loggerWithTraceId: ILoggerWithTraceId;
   request: express.Request;
+  response: express.Response;
   user: Maybe<IUser>;
   ldapSdk: ILdapSDK;
   config: IConfig;

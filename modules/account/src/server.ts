@@ -22,7 +22,10 @@ const server = async (config: IConfig): Promise<http.Server> => {
   const app = express();
   const httpServer = http.createServer(app);
 
-  const corsOptions: CorsOptions = { credentials: true, origin: config.allowedOriginsList };
+  const corsOptions: CorsOptions = {
+    credentials: true,
+    origin: config.allowedOriginsList,
+  };
 
   app.use(bodyParser.json());
   app.use(cookieParser());
@@ -65,7 +68,7 @@ const server = async (config: IConfig): Promise<http.Server> => {
   const server = new ApolloServer({
     schema,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer }), setRefreshToken],
-    context: ({ req }): IContext => {
+    context: ({ req, res }): IContext => {
       const loggerWithTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
       const token = tokenUtils();
 
@@ -74,6 +77,7 @@ const server = async (config: IConfig): Promise<http.Server> => {
         ldapSdk: sdk(config),
         loggerWithTraceId,
         request: req,
+        response: res,
         user: token.verifyToken(config.authToken.secret, req.header('Authorization')),
         token,
         anonymize: anonymize(config),
@@ -82,7 +86,11 @@ const server = async (config: IConfig): Promise<http.Server> => {
   });
 
   await server.start();
-  server.applyMiddleware({ app, path: '/', cors: config.allowedOriginsList ? corsOptions : undefined });
+  server.applyMiddleware({
+    app,
+    path: '/',
+    cors: config.allowedOriginsList ? corsOptions : undefined,
+  });
 
   await new Promise<void>((resolve) => httpServer.listen({ port: config.port }, resolve));
   log.info(`Server started on http://localhost:${config.port}`);

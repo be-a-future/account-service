@@ -65,6 +65,7 @@ services:
       - REFRESH_TOKEN_SECRET=your_refresh_token_secret
       - REFRESH_TOKEN_EXPIRES_IN=24h
       - REFRESH_TOKEN_COOKIE_NAME=refreshToken
+      - REFRESH_TOKEN_COOKIE_SECURE=false
 
       - ALLOWED_ORIGIN_LIST=https://studio.apollographql.com,http://localhost:3000
 
@@ -100,6 +101,8 @@ services:
 | REFRESH_TOKEN_SECRET           | REQUIRED: STRING                 | Secret for refresh token to encrypt with                                                                             |                                             |
 | REFRESH_TOKEN_EXPIRES_IN       | OPTIONAL: STRING                 | Expiration of refresh token                                                                                          |                                             |
 | REFRESH_TOKEN_COOKIE_NAME      | OPTIONAL: STRING                 | This attribute sets name of a refresh token cookie header                                                            |                                             |
+| REFRESH_TOKEN_COOKIE_SECURE    | REQUIRED WITH REFRESH TOKENS: BOOLEAN | Explicitly set true for HTTPS-only cookies or false for HTTP development. No default.                             | true                                        |
+| REFRESH_TOKEN_COOKIE_SAME_SITE | OPTIONAL: STRING                 | Refresh cookie SameSite policy: lax (default), strict, or none. The none policy requires Secure=true.                 | lax                                         |
 | ALLOWED_ORIGIN_LIST            | OPTIONAL: COMMA SEPARATED STRING | If specified, allows only specified origins in CORS. Required when used refresh token                                | http://localhost:3000, google.com           |
 | LDAP_URL                       | REQUIRED: COMMA SEPARATED STRING | URL of your LDAP server (OpenLDAP, Active Directory,...) with port                                                   | ldap://my-ad-server:389                     |
 | LDAP_BIND_DN                   | REQUIRED: STRING                 | DN (Distinguished Name) of LDAP admin user to perform initial LDAP bind operations                                   | CN=Administrator,CN=Users,DC=example,DC=com |
@@ -114,6 +117,13 @@ services:
 | ADMIN_PASSWORD                 | OPTIONAL: STRING                 | Super admin password                                                                                                 | admin                                       |
 | USERS_ALLOW_LIST               | OPTIONAL: COMMA SEPARATED STRING | If specified, only usernames in this list are allowed to login and verify                                            | admin,super-admin,joe                       |
 | GROUPS_ALLOW_LIST              | OPTIONAL: COMMA SEPARATED STRING | If specified, user is also verified if is member of a group from this list                                           | auditors, secret-group                      |
+
+Refresh-token cookies use `REFRESH_TOKEN_COOKIE_NAME` for both login and refresh,
+and always include `HttpOnly` and `Path=/`. For a cross-site frontend, set
+`REFRESH_TOKEN_COOKIE_SAME_SITE=none` and `REFRESH_TOKEN_COOKIE_SECURE=true`, serve
+over HTTPS, and include the frontend origin in `ALLOWED_ORIGIN_LIST`. For an HTTP
+development deployment running with `NODE_ENV=production`, explicitly set
+`REFRESH_TOKEN_COOKIE_SECURE=false` and use `lax` or `strict`.
 
 ## Ldap-mock
 
