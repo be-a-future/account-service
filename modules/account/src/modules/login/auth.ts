@@ -1,12 +1,12 @@
-import { applyFunctionName } from '@falsy/logger';
-import { either, isLeft, Left, Maybe, Right } from 'fputils';
+import { applyOperationName } from '@bafx/logger';
+import { either, isLeft, Left, Maybe, Right } from '@bafx/utils';
 import { IContext, ILdapOptions, IUser } from '../../interfaces';
 import { checkUserAllowance, getLdapFilter } from '../../utils';
 import { IPostProcess } from '../postProcess/interfaces';
 import { doPostProcess } from '../postProcess/postProcess';
 
 export const loginUser = async (context: IContext, username: string, password: string, options?: ILdapOptions, postProcess?: IPostProcess): Promise<Maybe<IUser>> => {
-  const log = applyFunctionName('loginUser', context.loggerWithTraceId);
+  const log = applyOperationName('loginUser', context.loggerWithTraceId);
 
   const isAllowed = checkUserAllowance(context, username, password);
   if (isLeft(isAllowed)) {

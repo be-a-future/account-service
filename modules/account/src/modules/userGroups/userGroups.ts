@@ -1,7 +1,7 @@
-import { applyFunctionName } from '@falsy/logger';
-import { AuthenticationError } from 'apollo-server-core';
-import { isLeft, Optional } from 'fputils';
+import { isLeft, Optional } from '@bafx/utils';
+import { GraphQLError } from 'graphql';
 import { nonNull, queryField } from 'nexus';
+import { withLogger } from '../../logger';
 import { toAccountError } from '../accountError/tools';
 import { IAccountError } from '../accountError/types';
 import { IPostProcess } from '../postProcess/interfaces';
@@ -16,11 +16,10 @@ export const UserGroupsQuery = queryField('userGroups', {
     search: nonNull(SearchInput),
     postProcess: MemberOfPostProcessInput,
   },
-  resolve: async (parent, args, context): Promise<IAccountError | IUserGroups> => {
-    const logger = applyFunctionName('user-groups', context.loggerWithTraceId);
+  resolve: withLogger('user-groups', async (parent, args, context, logger): Promise<IAccountError | IUserGroups> => {
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);
-      throw new AuthenticationError(context.user.value.message);
+      throw new GraphQLError(context.user.value.message, { extensions: { code: 'UNAUTHENTICATED' } });
     }
 
     const filter = args.search.filter;
@@ -57,5 +56,5 @@ export const UserGroupsQuery = queryField('userGroups', {
 
     logger.info(`Search for user groups succeeded`);
     return { groups: groups.value };
-  },
+  }),
 });

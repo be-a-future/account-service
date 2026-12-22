@@ -1,4 +1,4 @@
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 WORKDIR /app
 
@@ -9,10 +9,11 @@ COPY .yarn ./.yarn
 COPY ./modules/ldap-mock ./modules/ldap-mock
 COPY ./modules/account ./modules/account
 
-RUN yarn install --immutable
-RUN make account
+RUN node .yarn/releases/yarn-3.2.3.cjs install --immutable
+RUN node .yarn/releases/yarn-3.2.3.cjs workspace ldap-mock build
+RUN node .yarn/releases/yarn-3.2.3.cjs workspace account build
 
-FROM node:24-alpine
+FROM node:26-alpine
 
 ENV NODE_ENV=production
 
@@ -32,8 +33,8 @@ COPY --from=builder /app/package.json /app/yarn.lock /app/.yarnrc.yml ./
 COPY --from=builder /app/modules/account/package.json ./modules/account/
 COPY --from=builder /app/modules/account/build/ ./modules/account/build/
 
-RUN yarn workspaces focus account --production
-RUN yarn cache clean --all
+RUN node .yarn/releases/yarn-3.2.3.cjs workspaces focus account --production
+RUN node .yarn/releases/yarn-3.2.3.cjs cache clean --all
 
 RUN apk add curl
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD curl -f http://localhost:$PORT/health || exit 1

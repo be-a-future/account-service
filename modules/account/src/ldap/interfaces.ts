@@ -1,10 +1,10 @@
-import { ILoggerWithTraceId } from '@falsy/logger';
-import { Maybe } from 'fputils';
-import { ILdapOptions } from '../interfaces';
+import { ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
+import { Maybe } from '@bafx/utils';
+import { Attributes, ILdapOptions } from '../interfaces';
 
 export interface ILdapSDK {
-  login: <T extends { [key: string]: string[] }>(logger: ILoggerWithTraceId, password: string, options?: ILdapOptions) => Promise<Maybe<T>>;
-  search: <T>(logger: ILoggerWithTraceId, options: ILdapOptions) => Promise<Maybe<T[]>>;
+  login: <T extends { [key: string]: string[] }>(logger: ILoggerWithTraceIdAndCorrelationId, password: string, options?: ILdapOptions) => Promise<Maybe<T>>;
+  search: (logger: ILoggerWithTraceIdAndCorrelationId, options: ILdapOptions) => Promise<Maybe<Attributes[]>>;
 }
 
 export interface ILdapSDKConfig {

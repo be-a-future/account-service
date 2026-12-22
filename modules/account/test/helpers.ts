@@ -1,12 +1,11 @@
-import { loggerMocked } from '@falsy/logger';
-import http from 'http';
+import { loggerMocked } from '@bafx/logger';
 import { serverMock } from 'ldap-mock';
 import { IGroup } from 'ldap-mock/lib/tools';
 import fetch from 'node-fetch';
-import { IConfig } from './interfaces';
-import { ILdapSDKConfig } from './ldap';
-import { IRefreshTokenArgs } from './modules/token/refreshToken';
-import server from './server';
+import { IConfig } from '../src/interfaces';
+import { ILdapSDKConfig } from '../src/ldap';
+import { IRefreshTokenArgs } from '../src/modules/token/refreshToken';
+import server, { IApplication } from '../src/server';
 
 interface ILdapMockUser {
   password: string;
@@ -30,8 +29,8 @@ interface ILdapMockUser {
   telephoneNumber?: string;
 }
 
-export const start = (config: IConfig): Promise<http.Server> => server(config);
-export const close = (server: http.Server) => new Promise((resolve) => server.close(resolve));
+export const start = (config: IConfig): Promise<IApplication> => server(config);
+export const close = (application: IApplication): Promise<void> => application.stop();
 
 export const ldapConfig: ILdapSDKConfig = {
   serverUrl: 'ldap://0.0.0.0:1234',
@@ -65,7 +64,7 @@ export const config: IConfig = {
     password: 'c7ad44cbad762a5da0a452f9e854fdc1e0e7a52a38015f23f3eab1d80b931dd472634dfac71cd34ebc35d16ab7fb8a90c81f975113d6c7538dc69dd8de9077ec',
   },
   logger: {
-    hostname: 'localhost',
+    informationSystem: 'account-test',
     serviceName: 'account',
     environment: 'test',
   },

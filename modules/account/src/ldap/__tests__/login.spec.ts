@@ -1,16 +1,58 @@
-import { applyTraceId, loggerMocked } from '@falsy/logger';
-import { isLeft, isRight } from 'fputils';
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
+import { isLeft, isRight } from '@bafx/utils';
 import { IServerConfig, serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
+import { config } from '../../../test/helpers';
 import { IConfig } from '../../interfaces';
 import { toAccountError } from '../../modules/accountError/tools';
-import { config } from '../../testHelpers';
 import activeDirectoryClient from '../sdk';
 import { clientMockSettings, optionsMock, serverConfigMock, user } from './mocks';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 describe('active directory login', () => {
+  it('authenticates without callers requesting internal bind or group attributes', async () => {
+    const server = await serverMock();
+    try {
+      const result = await activeDirectoryClient({ ...config, ldap: clientMockSettings, groupsAllowList: ['Admins'] }).login(logger, user.password, {
+        filter: '(sAMAccountName=user)',
+        scope: 'sub',
+        attributes: ['displayName'],
+      });
+      expect(isRight(result)).toBe(true);
+      expect(result.value).toEqual({ displayName: ['SNOW John'] });
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('rejects users outside allowed groups even when memberOf is not requested', async () => {
+    const server = await serverMock();
+    try {
+      const result = await activeDirectoryClient({ ...config, ldap: clientMockSettings, groupsAllowList: ['Other'] }).login(logger, user.password, {
+        filter: '(sAMAccountName=user)',
+        scope: 'sub',
+        attributes: ['displayName'],
+      });
+      expect(isLeft(result)).toBe(true);
+      expect(result.value).toEqual(new Error('not-in-allowed-groups'));
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('rejects missing filters before attempting an LDAP connection', async () => {
+    const result = await activeDirectoryClient(config).login(logger, user.password);
+    expect(isLeft(result)).toBe(true);
+    expect(result.value).toEqual(new Error('Login LDAP filter must not be empty'));
+  });
+
+  it('rejects empty passwords before attempting an LDAP connection', async () => {
+    const result = await activeDirectoryClient(config).login(logger, '', optionsMock);
+    expect(isLeft(result)).toBe(true);
+    expect(result.value).toEqual(new Error('Login password must not be empty'));
+  });
+
   it('returns error when provided user credentials are incorrect', async () => {
     const server = await serverMock();
     const result = await activeDirectoryClient({ ...config, ldap: clientMockSettings }).login(logger, 'xx', {

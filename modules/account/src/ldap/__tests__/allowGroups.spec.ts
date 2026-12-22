@@ -1,4 +1,4 @@
-import { Left, Right } from 'fputils';
+import { Left, Right } from '@bafx/utils';
 import { hasUserAllowedGroup } from '../allowGroups';
 
 describe('hasUserAllowedGroup', () => {

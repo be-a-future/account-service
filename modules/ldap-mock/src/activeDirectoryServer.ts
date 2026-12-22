@@ -1,19 +1,19 @@
 import { either, isLeft } from 'fputils';
 import ldap, { InvalidCredentialsError } from 'ldapjs';
-import { applyTraceId } from '@falsy/logger';
+import { applyOperationName, applyTraceIdAndCorrelationId, generateTraceId } from '@bafx/logger';
 import { IServerConfig } from './interfaces';
 import { authorize, canUserLogin, findUsers, getGroup, getUsername, getUsersAndGroups, lowercaseDn } from './tools';
 
 const activeDirectoryServer = (config: IServerConfig) => {
   const server = ldap.createServer();
-  const logger = applyTraceId(undefined, config.logger);
+  const logger = applyTraceIdAndCorrelationId(generateTraceId(), generateTraceId(), config.logger);
 
   server.bind(config.bindDN, (req: any, res: any, next: any) => {
-    logger.info('activeDirectoryServer', `BIND_DN bind for dn: ${req.dn.toString()}`);
+    applyOperationName('activeDirectoryServer', logger).info(`BIND_DN bind for dn: ${req.dn.toString()}`);
 
     if (!req.dn.equals(config.bindDN) || req.credentials !== config.bindPassword) {
       const error = new ldap.InvalidCredentialsError('80090308: LdapErr: DSID-0C09030B, comment: AcceptSecurityContext error, data 52e, v893')
-      logger.error('activeDirectoryServer', `Invalid credentials: ${req.credentials}`, error as Error);
+      applyOperationName('activeDirectoryServer', logger).error(`Invalid credentials: ${req.credentials}`, error as Error);
       return next(error);
     }
 
@@ -23,7 +23,7 @@ const activeDirectoryServer = (config: IServerConfig) => {
 
   server.bind(config.suffix, (req: any, res: any, next: any) => {
     const dn = req.dn.toString();
-    logger.debug('bind', `SUFFIX bind for dn: ${dn}`);
+    applyOperationName('bind', logger).debug(`SUFFIX bind for dn: ${dn}`);
 
     const user = getUsersAndGroups(config)?.users.find((u) => {
       const x = `cn=${u.givenName} ${u.sn}, ${lowercaseDn(config.usersBaseDN)}`;
@@ -32,18 +32,18 @@ const activeDirectoryServer = (config: IServerConfig) => {
 
     if (!user) {
       const error = new Error('80090308: LdapErr: DSID-0C09044E, comment: AcceptSecurityContext error, data 52e, v2580');
-      logger.error('bind', `Failed to bind user with dn: ${dn}`, error);
+      applyOperationName('bind', logger).error(`Failed to bind user with dn: ${dn}`, error);
       return next(new InvalidCredentialsError(error.message));
     }
 
     return either(
       (err) => {
         const error = new Error(err);
-        logger.error('bind', `User ${user.username} is disabled`, error);
+        applyOperationName('bind', logger).error(`User ${user.username} is disabled`, error);
         return next(new InvalidCredentialsError(error.message));
       },
       () => {
-        logger.info(`Bind of user ${user.username} succeeded`);
+        applyOperationName('bind', logger).info(`Bind of user ${user.username} succeeded`);
         res.end();
         return next();
       },
@@ -84,12 +84,12 @@ const activeDirectoryServer = (config: IServerConfig) => {
 
     // todo: dont always want to search by username
     const username = getUsername(req.filter.toString());
-    logger.info('search', `search for username: ${username}`);
+    applyOperationName('search', logger).info(`search for username: ${username}`);
 
     const searchedUsers = findUsers(username, userConfig?.users);
 
     if (searchedUsers.length === 0) {
-      logger.info('search', `no search result for username: ${username}`);
+      applyOperationName('search', logger).info(`no search result for username: ${username}`);
       return next(new ldap.NoSuchObjectError(`80090308: LdapErr: DSID-0C09030B, comment: AcceptSecurityContext error, data 525, v893`));
     }
 
@@ -104,9 +104,9 @@ const activeDirectoryServer = (config: IServerConfig) => {
       }),
     );
 
-    logger.info('search', `LDAP search succeeded using filter: ${searchFilter}`);
+    applyOperationName('search', logger).info(`LDAP search succeeded using filter: ${searchFilter}`);
     searchedUsers.forEach((user) => {
-      logger.info('search', `Search success for user ${user.username}`);
+      applyOperationName('search', logger).info(`Search success for user ${user.username}`);
       res.send({
         dn,
         attributes: {

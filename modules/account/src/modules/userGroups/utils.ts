@@ -1,4 +1,4 @@
-import { either, isLeft, Left, Maybe, Right, tryCatch } from 'fputils';
+import { either, isLeft, Left, Maybe, Right, tryCatch } from '@bafx/utils';
 import { IContext } from '../../interfaces';
 import { notEmpty } from '../../utils';
 import { IPostProcess } from '../postProcess/interfaces';
@@ -14,7 +14,7 @@ export const getGroup = async (context: IContext, group: string): Promise<Maybe<
 
       return Right([group]);
     },
-    await context.ldapSdk.search<{ memberOf: string[] }>(context.loggerWithTraceId, {
+    await context.ldapSdk.search(context.loggerWithTraceId, {
       filter: '(&(objectcategory=group)(CN=' + beautifyGroup(group) + '))',
       scope: 'sub',
       attributes: ['memberOf'],

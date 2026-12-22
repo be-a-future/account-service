@@ -1,70 +1,93 @@
-import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
-import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from 'fputils';
+import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
+import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from '@bafx/utils';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
-import { ILdapOptions } from '../interfaces';
+import { Socket } from 'net';
+import { Attributes, ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 
-const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
-  const log = applyFunctionName('connect', logger);
+const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions, signal?: AbortSignal): Promise<Either<Error, Client>> => {
+  const log = applyOperationName('connect', logger);
+  if (signal?.aborted) return Left(new Error('LDAP connection aborted'));
   return new Promise((resolve) => {
     log.debug(`Trying to create client with url: ${options.url}`);
     const client = ldap.createClient(options);
 
-    client.on('connect', () => {
+    const removeConnectionListeners = () => {
+      client.removeListener('connect', connected);
+      client.removeListener('timeout', failed);
+      client.removeListener('connectTimeout', failed);
+      client.removeListener('error', failed);
+      signal?.removeEventListener('abort', aborted);
+    };
+
+    const failed = (error: Error) => {
+      removeConnectionListeners();
+      // ldapjs can finish TCP setup after destroy(), before it owns the socket.
+      client.once('connect', (socket?: Socket) => socket?.destroy());
+      client.destroy();
+      resolve(Left(error));
+    };
+
+    const aborted = () => failed(new Error('LDAP connection aborted'));
+
+    const connected = () => {
+      removeConnectionListeners();
       log.debug(`ldap connected on url: ${options.url}`);
-
+      client.once('timeout', () => client.destroy());
       resolve(Right(client));
-    });
+    };
 
-    client.on('timeout', (error) => {
-      log.error('ldap timeout', error);
-      resolve(Left(error));
-    });
-
-    client.on('connectTimeout', (error) => {
-      log.error('ldap connectTimeout', error);
-      resolve(Left(error));
-    });
-
-    client.on('error', async (error) => {
+    // Keep logging late socket errors after connection ownership passes to the SDK.
+    client.on('error', (error) => {
       if (error.code !== 'ECONNRESET') {
         log.error('ldap error', error);
       }
-      await unbind(config, logger, client);
-
-      resolve(Left(error));
     });
+    client.on('timeout', (error) => log.error('ldap timeout', error));
+    client.on('connectTimeout', (error) => log.error('ldap connectTimeout', error));
+    client.once('connect', connected);
+    client.once('timeout', failed);
+    client.once('connectTimeout', failed);
+    client.once('error', failed);
+    signal?.addEventListener('abort', aborted, { once: true });
+    if (signal?.aborted) aborted();
   });
 };
 
-export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
+export const getClient = async (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  options: ClientOptions,
+  signal?: AbortSignal,
+): Promise<Either<Error, Client>> => {
   if (!Array.isArray(options.url)) {
-    return connect(config, logger, options);
+    return connect(config, logger, options, signal);
   }
 
   // Try ldap clients until one that works is available.
-  for (let i = 0; i < options.url.length; i++) {
-    const client = await connect(config, logger, { ...options, url: options.url[i] });
+  for (const url of options.url) {
+    const client = await connect(config, logger, { ...options, url }, signal);
+    if (signal?.aborted) return client;
     if (isRight(client)) return client;
   }
 
   return Left(new Error('No ldap client was available'));
 };
 
-export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
+export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
   new Promise((resolve) => {
     client.bind(username, password, (error) => {
       if (error) {
-        logger.error('bind', 'ldap bind', error);
+        applyOperationName('bind', logger).error('ldap bind', error);
         return resolve(Left(error));
       }
       resolve(Right(undefined));
     });
   });
 
-export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client): Promise<Maybe<void>> =>
+export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, client: Client): Promise<Maybe<void>> =>
   new Promise((resolve) => {
-    const log = applyFunctionName('unbind', logger);
+    const log = applyOperationName('unbind', logger);
     log.debug('ldap unbinding');
 
     client.unbind((error) => {
@@ -78,9 +101,15 @@ export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, clien
     });
   });
 
-export const search = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, base: string, options: SearchOptions): Promise<Either<Error, SearchEntry[]>> =>
+export const search = (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  client: Client,
+  base: string,
+  options: SearchOptions,
+): Promise<Either<Error, SearchEntry[]>> =>
   new Promise((resolve) => {
-    const log = applyFunctionName('search', logger);
+    const log = applyOperationName('search', logger);
 
     try {
       client.search(base, options, (error, result) => {
@@ -119,10 +148,15 @@ export const search = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, clien
     }
   });
 
-export const bindAndSearch = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, options: SearchOptions = {}): Promise<Either<Error, SearchEntry[]>> => {
+export const bindAndSearch = async (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  client: Client,
+  options: SearchOptions = {},
+): Promise<Either<Error, SearchEntry[]>> => {
   const bindResult = await bind(config, logger, client, config.bindDN, config.bindPassword);
   if (isLeft(bindResult)) {
-    logger.error('bindAndSearch', 'ldapService', bindResult.value);
+    applyOperationName('bindAndSearch', logger).error('ldapService', bindResult.value);
     return bindResult;
   }
 
@@ -155,9 +189,9 @@ export const getUserAttributes = (ldapAttributes: AttributeJson[], options?: Sea
   }, {});
 };
 
-export const searchResult = (entries: SearchEntry[]): Array<{ [key: string]: AttributeJson }> =>
+export const searchResult = (entries: SearchEntry[]): Attributes[] =>
   entries.map((r) =>
-    getAttributes(r.attributes).reduce((acc, curr) => {
+    getAttributes(r.attributes).reduce<Attributes>((acc, curr) => {
       if (!curr.vals) return acc;
       return { ...acc, [curr.type]: curr.vals };
     }, {}),

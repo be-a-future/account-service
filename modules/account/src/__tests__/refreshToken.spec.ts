@@ -1,7 +1,7 @@
 import jwtDecode from 'jwt-decode';
+import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../test/helpers';
 import { IRefreshTokenConfig } from '../interfaces';
 import { IVerifiedToken } from '../modules/token/interfaces';
-import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../testHelpers';
 import SpyInstance = jest.SpyInstance;
 
 describe('refreshToken', () => {
@@ -76,6 +76,19 @@ describe('refreshToken', () => {
       }
     } finally {
       await close(app);
+    }
+  });
+
+  it('rejects invalid expiration overrides without issuing a refresh cookie', async () => {
+    const application = await start(config);
+    try {
+      const login = await loginQuery(config.admin?.username || '', 'admin');
+      const [, token] = getCookiesToken(login.headers.get('set-cookie') || '');
+      const response = await refreshTokenRequest(token, '500ms');
+      expect(response.status).toBe(400);
+      expect(response.headers.get('set-cookie')).toBeNull();
+    } finally {
+      await close(application);
     }
   });
 

@@ -1,5 +1,5 @@
-import { getEnvironmentVariables } from 'environment-setup';
-import { getLogger } from '@falsy/logger';
+import { getEnvironmentVariables } from '@bafx/env-setup';
+import { getLogger } from '@bafx/logger';
 import activeDirectoryServer from './activeDirectoryServer';
 import { IServerConfig } from './interfaces';
 import { ldapMockUsers } from "./mocks";
@@ -19,20 +19,20 @@ if (process.env.NODE_ENV === 'development') {
 const env = getEnvironmentVariables();
 
 const config: IServerConfig = {
-  port: env.numberRequired('LDAP_PORT'),
+  port: env.integerRequired('LDAP_PORT', { min: 0, max: 65535 }),
   suffix: env.stringRequired('LDAP_SUFFIX'),
   bindDN: env.stringRequired('LDAP_BIND_DN'),
   bindPassword: env.stringRequired('LDAP_BIND_PASSWORD'),
   usersBaseDN: env.stringRequired('LDAP_USERS_BASE_DN'),
   logger: getLogger({
     environment: env.stringRequired('ENVIRONMENT'),
-    hostname: env.stringRequired('HOSTNAME'),
+    informationSystem: env.stringRequired('HOSTNAME'),
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     directory: env.stringRequired('LOGGER_DIR_NAME'),
     syslogServer: env.string('LOGGER_SYSLOG_SERVER'),
-    syslogPort: env.number('LOGGER_SYSLOG_PORT'),
+    syslogPort: env.integer('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
-    buildVersion: env.string('BUILD_NUMBER'),
+    version: env.string('BUILD_NUMBER'),
     fileName: env.string('LOGGER_FILE_NAME'),
     enableConsoleLog: env.boolean('ENABLE_CONSOLE_LOG'),
   }),
@@ -40,8 +40,10 @@ const config: IServerConfig = {
   usersConfigFile: env.string('USERS_CONFIG_FILE'),
 };
 
-if (env.getMissing().length) {
-  throw new Error(`Missing env variables: ${env.getMissing().join(', ')}.`);
+const errorReport = env.getErrorReport();
+if (errorReport) {
+  console.error(errorReport);
+  process.exit(1);
 }
 
 const server = activeDirectoryServer(config);

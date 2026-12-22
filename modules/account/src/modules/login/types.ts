@@ -1,7 +1,7 @@
-import { applyFunctionName } from '@falsy/logger';
-import { isLeft } from 'fputils';
+import { isLeft } from '@bafx/utils';
 import { inputObjectType, objectType, stringArg, unionType } from 'nexus';
 import { IUser } from '../../interfaces';
+import { withLogger } from '../../logger';
 import { ScopeEnum } from '../../types';
 import { isAccountError } from '../accountError/tools';
 import { AccountError } from '../accountError/types';
@@ -33,10 +33,9 @@ export const LoginSuccess = objectType({
             'Imperatively sets refresh token expiration in human readable string format such as: "10h = 10 hours, 2d = 2 days,...". More info can be found here: https://github.com/vercel/ms',
         }),
       },
-      resolve: (root, args, context) => {
+      resolve: withLogger('accessToken', (root, args, context, logger) => {
         const parent = root as { attributes: IUser['attributes']; username: string; isAdmin?: boolean };
         const user: IUser = { attributes: parent.attributes ? mapAttributes(parent.attributes) : undefined, username: parent.username, isAdmin: parent.isAdmin };
-        const logger = applyFunctionName('accessToken', context.loggerWithTraceId);
 
         if (context.config.refreshToken) {
           const refreshToken = context.token.createToken(user, { ...context.config.refreshToken, expiresIn: args.refreshTokenExpiresIn ?? context.config.refreshToken.expiresIn });
@@ -56,7 +55,7 @@ export const LoginSuccess = objectType({
         }
 
         return accessToken.value;
-      },
+      }),
     });
     t.field('attributes', { type: UserAttributes });
     t.nonNull.string('username');

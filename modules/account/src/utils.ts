@@ -1,6 +1,6 @@
-import { applyFunctionName, ILoggerWithTraceIdAndFunctionName } from '@falsy/logger';
+import { applyOperationName, ILoggerWithTraceIdAndCorrelationIdAndOperationName } from '@bafx/logger';
+import { curry, IRight, Left, Maybe, Optional, pipe, Right } from '@bafx/utils';
 import crypto from 'crypto';
-import { curry, IRight, Left, Maybe, Optional, pipe, Right } from 'fputils';
 import { IConfig, IContext, ILdapOptions, IUser } from './interfaces';
 
 export const anonymize = (config: IConfig) => (fullMessage: string, anonymizedMessage: string) => {
@@ -25,12 +25,12 @@ const isString = (value: unknown): value is string => typeof value === 'string';
 const isAdminUsername = (username: string | IUser, admin: IConfig['admin'], password?: string): username is string =>
   !!(isString(username) && password && isAdmin(admin, username, password));
 
-const logAndReturnRight = curry((logger: ILoggerWithTraceIdAndFunctionName, logMessage: string, toReturn: IUser): IRight<IUser> => {
+const logAndReturnRight = curry((logger: ILoggerWithTraceIdAndCorrelationIdAndOperationName, logMessage: string, toReturn: IUser): IRight<IUser> => {
   logger.info(logMessage);
   return Right(toReturn);
 });
 
-const prepareResponse = (logger: ILoggerWithTraceIdAndFunctionName) => ({
+const prepareResponse = (logger: ILoggerWithTraceIdAndCorrelationIdAndOperationName) => ({
   left: (logMessage: string, error: Error) => {
     logger.error(logMessage, error);
     return Left(error);
@@ -39,7 +39,7 @@ const prepareResponse = (logger: ILoggerWithTraceIdAndFunctionName) => ({
 });
 
 export const checkUserAllowance = (context: IContext, user: string | IUser, password?: string): Maybe<IUser> => {
-  const log = applyFunctionName('checkUserAllowance', context.loggerWithTraceId);
+  const log = applyOperationName('checkUserAllowance', context.loggerWithTraceId);
 
   const { right, left } = prepareResponse(log);
   const adminRight = pipe(context.anonymize(`admin "${user}" allowed`, 'admin allowed'), right);

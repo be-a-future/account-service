@@ -1,4 +1,4 @@
-import { head, Optional } from 'fputils';
+import { head, Optional } from '@bafx/utils';
 import { IUser } from '../../interfaces';
 
 const isMemberOf = (key: string): boolean => key === 'memberOf';

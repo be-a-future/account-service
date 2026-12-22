@@ -1,5 +1,5 @@
 import fetch from 'node-fetch';
-import { close, config, getAdminAccessToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, start } from '../../../testHelpers';
+import { close, config, getAdminAccessToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, start } from '../../../../test/helpers';
 
 describe('me', () => {
   it('should return null when token missing', async () => {

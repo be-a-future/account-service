@@ -1,12 +1,10 @@
-import { applyFunctionName } from '@falsy/logger';
 import { queryField } from 'nexus';
-import { IContext } from '../../interfaces';
+import { withLogger } from '../../logger';
 
 export const Health = queryField('health', {
   type: 'Boolean',
-  resolve: async (parent, args, context: IContext) => {
-    const logger = applyFunctionName('Health', context.loggerWithTraceId);
+  resolve: withLogger('Health', async (parent, args, context, logger) => {
     logger.info('Health check');
     return true;
-  },
+  }),
 });

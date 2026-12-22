@@ -1,6 +1,6 @@
-import { IConfig as ILoggerConfig, ILoggerWithTraceId } from '@falsy/logger';
+import { IConfig as ILoggerConfig, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
+import { Maybe } from '@bafx/utils';
 import express from 'express';
-import { Maybe } from 'fputils';
 import { SearchOptions } from 'ldapjs';
 import { ILdapSDK, ILdapSDKConfig } from './ldap';
 import { IUserAttributes } from './modules/search/interfaces';
@@ -39,7 +39,7 @@ export interface IConfig {
 export type Attributes = { [key: string]: string[] };
 
 export interface IContext {
-  loggerWithTraceId: ILoggerWithTraceId;
+  loggerWithTraceId: ILoggerWithTraceIdAndCorrelationId;
   request: express.Request;
   response: express.Response;
   user: Maybe<IUser>;

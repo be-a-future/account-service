@@ -1,9 +1,23 @@
 import jwtDecode from 'jwt-decode';
 import ms from 'ms';
-import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../testHelpers';
+import { close, config, getCookiesToken, ldapConfig, ldapServerMock, ldapUser, loginQuery, refreshTokenRequest, start } from '../../../../test/helpers';
 import { IVerifiedToken } from '../../token/interfaces';
 
 describe('login', () => {
+  it('authenticates with only public attributes requested', async () => {
+    const app = await start(config);
+    const ldapServer = await ldapServerMock(1234, ldapConfig, [ldapUser]);
+    try {
+      const response = await loginQuery(ldapUser.username, ldapUser.password, ['displayName', 'mail', 'memberOf']);
+      const { data } = await response.json();
+      expect(data.login.username).toBe(ldapUser.username);
+      expect(data.login.key).toBeUndefined();
+    } finally {
+      await close(app);
+      await ldapServer.close();
+    }
+  });
+
   it('returns error when invalid password', async () => {
     const app = await start(config);
     const ldapServer = await ldapServerMock(1234, ldapConfig, [{ ...ldapUser, memberOf: ['CN=admin,CN=Groups,DC=example,DC=com', 'CN=users,CN=Groups,DC=example,DC=com'] }]);
@@ -297,6 +311,8 @@ describe('login', () => {
     if (!loginCookies) {
       fail('Should send cookies via GQL login');
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_, loginRefreshTokenValue] = getCookiesToken(loginCookies);
 
     const now = new Date();

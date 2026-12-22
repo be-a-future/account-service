@@ -3,5 +3,11 @@ const config = require('../../jest.shared');
 
 module.exports = {
   ...config,
-  rootDir: 'src',
+  rootDir: '.',
+  roots: ['<rootDir>/src', '<rootDir>/test'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/__tests__/**', '!src/generated/**'],
+  transform: {
+    ...config.transform,
+    '.+\\.tsx?$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.test.json' }],
+  },
 };
