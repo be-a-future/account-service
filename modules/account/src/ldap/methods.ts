@@ -10,30 +10,39 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, optio
     log.debug(`Trying to create client with url: ${options.url}`);
     const client = ldap.createClient(options);
 
-    client.on('connect', () => {
+    const removeConnectionListeners = () => {
+      client.removeListener('connect', connected);
+      client.removeListener('timeout', failed);
+      client.removeListener('connectTimeout', failed);
+      client.removeListener('error', failed);
+    };
+
+    const failed = (error: Error) => {
+      removeConnectionListeners();
+
+      client.destroy();
+      resolve(Left(error));
+    };
+
+    const connected = () => {
+      removeConnectionListeners();
       log.debug(`ldap connected on url: ${options.url}`);
-
+      client.once('timeout', () => client.destroy());
       resolve(Right(client));
-    });
+    };
 
-    client.on('timeout', (error) => {
-      log.error('ldap timeout', error);
-      resolve(Left(error));
-    });
-
-    client.on('connectTimeout', (error) => {
-      log.error('ldap connectTimeout', error);
-      resolve(Left(error));
-    });
-
-    client.on('error', async (error) => {
+    // Keep logging late socket errors after connection ownership passes to the SDK.
+    client.on('error', (error) => {
       if (error.code !== 'ECONNRESET') {
         log.error('ldap error', error);
       }
-      await unbind(config, logger, client);
-
-      resolve(Left(error));
     });
+    client.on('timeout', (error) => log.error('ldap timeout', error));
+    client.on('connectTimeout', (error) => log.error('ldap connectTimeout', error));
+    client.once('connect', connected);
+    client.once('timeout', failed);
+    client.once('connectTimeout', failed);
+    client.once('error', failed);
   });
 };
 
@@ -43,8 +52,11 @@ export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTrace
   }
 
   // Try ldap clients until one that works is available.
-  for (let i = 0; i < options.url.length; i++) {
-    const client = await connect(config, logger, { ...options, url: options.url[i] });
+  for (const url of options.url) {
+    const client = await connect(config, logger, {
+      ...options,
+      url,
+    });
     if (isRight(client)) return client;
   }
 
