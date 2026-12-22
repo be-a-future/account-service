@@ -1,7 +1,8 @@
+import { applyOperationName, ILogger, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { isLeft, Left, Maybe, pipe, Right } from '@bafx/utils';
-import { applyFunctionName, applyTraceId, ILogger, ILoggerWithTraceId } from '@falsy/logger';
 import { Request, Response } from 'express';
 import { IConfig, IRefreshTokenConfig } from '../../interfaces';
+import { getRequestLogger } from '../../logger';
 import { anonymize } from '../../utils';
 import { setRefreshTokenCookie } from './cookies';
 import { tokenUtils } from './index';
@@ -28,10 +29,10 @@ const getRefreshToken = <T>(request: IRefreshTokenRequest<T>, cookieName: string
 const generateTokens = <T>(
   config: IConfig,
   refreshTokenConfig: IRefreshTokenConfig,
-  logger: ILoggerWithTraceId,
+  logger: ILoggerWithTraceIdAndCorrelationId,
   request: IRefreshTokenRequest<T>,
 ): Maybe<{ accessToken: IToken; refreshToken: IToken }> => {
-  const log = applyFunctionName('generateTokens', logger);
+  const log = applyOperationName('generateTokens', logger);
   log.debug('Generate tokens initiated');
   const { verifyToken, createToken } = tokenUtils();
 
@@ -65,8 +66,8 @@ const generateTokens = <T>(
 export const refreshToken =
   (config: IConfig, refreshTokenConfig: IRefreshTokenConfig, logger: ILogger) =>
   <T>(req: IRefreshTokenRequest<T>, res: Response): void => {
-    const withTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
-    const log = applyFunctionName('/refresh_token', withTraceId);
+    const withTraceId = getRequestLogger(logger, req);
+    const log = applyOperationName('/refresh_token', withTraceId);
     log.debug('/refresh_token initiated');
 
     const result = generateTokens(config, refreshTokenConfig, withTraceId, req);

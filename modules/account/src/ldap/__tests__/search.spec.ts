@@ -1,11 +1,11 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { isRight } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { serverMock } from 'ldap-mock';
 import { config } from '../../../test/helpers';
 import activeDirectoryClient from '../sdk';
 import { clientMockSettings, optionsMock, user } from './mocks';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 describe('active directory search', () => {
   it('should return [] when no user found', async () => {

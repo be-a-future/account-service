@@ -1,5 +1,5 @@
 import { getEnvironmentVariables } from 'environment-setup';
-import { getLogger } from '@falsy/logger';
+import { getLogger } from '@bafx/logger';
 import activeDirectoryServer from './activeDirectoryServer';
 import { IServerConfig } from './interfaces';
 import { ldapMockUsers } from "./mocks";
@@ -26,13 +26,13 @@ const config: IServerConfig = {
   usersBaseDN: env.stringRequired('LDAP_USERS_BASE_DN'),
   logger: getLogger({
     environment: env.stringRequired('ENVIRONMENT'),
-    hostname: env.stringRequired('HOSTNAME'),
+    informationSystem: env.stringRequired('HOSTNAME'),
     serviceName: env.stringRequired('LOGGER_SERVICE_NAME'),
     directory: env.stringRequired('LOGGER_DIR_NAME'),
     syslogServer: env.string('LOGGER_SYSLOG_SERVER'),
     syslogPort: env.number('LOGGER_SYSLOG_PORT'),
     level: env.string('LOGGER_LOG_LEVEL'),
-    buildVersion: env.string('BUILD_NUMBER'),
+    version: env.string('BUILD_NUMBER'),
     fileName: env.string('LOGGER_FILE_NAME'),
     enableConsoleLog: env.boolean('ENABLE_CONSOLE_LOG'),
   }),

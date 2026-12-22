@@ -61,4 +61,13 @@ describe('startup cookie configuration', () => {
   it('should reject an empty SameSite setting', () => {
     expect(() => startWithEnvironment({ REFRESH_TOKEN_COOKIE_SAME_SITE: '' })).toThrow('REFRESH_TOKEN_COOKIE_SAME_SITE must be one of: lax, strict, none');
   });
+
+  it('maps HOSTNAME and BUILD_NUMBER to the logger configuration', () => {
+    const startServer = startWithEnvironment({ HOSTNAME: 'accounts', BUILD_NUMBER: '42' });
+    expect(startServer).toHaveBeenCalledWith(expect.objectContaining({ logger: expect.objectContaining({ informationSystem: 'accounts', version: '42' }) }));
+  });
+
+  it('requires HOSTNAME before starting the server', () => {
+    expect(() => startWithEnvironment({ HOSTNAME: undefined })).toThrow('Missing env variables: HOSTNAME.');
+  });
 });

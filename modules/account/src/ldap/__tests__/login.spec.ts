@@ -1,5 +1,5 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { isLeft, isRight } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { IServerConfig, serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
 import { config } from '../../../test/helpers';
@@ -8,7 +8,7 @@ import { toAccountError } from '../../modules/accountError/tools';
 import activeDirectoryClient from '../sdk';
 import { clientMockSettings, optionsMock, serverConfigMock, user } from './mocks';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 describe('active directory login', () => {
   it('returns error when provided user credentials are incorrect', async () => {

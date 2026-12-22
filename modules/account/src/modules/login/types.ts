@@ -1,5 +1,5 @@
+import { applyOperationName } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { applyFunctionName } from '@falsy/logger';
 import { inputObjectType, objectType, stringArg, unionType } from 'nexus';
 import { IUser } from '../../interfaces';
 import { ScopeEnum } from '../../types';
@@ -36,7 +36,7 @@ export const LoginSuccess = objectType({
       resolve: (root, args, context) => {
         const parent = root as { attributes: IUser['attributes']; username: string; isAdmin?: boolean };
         const user: IUser = { attributes: parent.attributes ? mapAttributes(parent.attributes) : undefined, username: parent.username, isAdmin: parent.isAdmin };
-        const logger = applyFunctionName('accessToken', context.loggerWithTraceId);
+        const logger = applyOperationName('accessToken', context.loggerWithTraceId);
 
         if (context.config.refreshToken) {
           const refreshToken = context.token.createToken(user, { ...context.config.refreshToken, expiresIn: args.refreshTokenExpiresIn ?? context.config.refreshToken.expiresIn });

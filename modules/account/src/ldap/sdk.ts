@@ -1,5 +1,5 @@
+import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { head, isLeft, Left, Maybe, Nullable, Optional, Right } from '@bafx/utils';
-import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
 import { IConfig, ILdapOptions } from '../interfaces';
 import { hasUserAllowedGroup } from './allowGroups';
 import { ILdapSDK } from './interfaces';
@@ -18,8 +18,8 @@ const getBindUsername = (objectName: Nullable<string>, distinguishedName: Option
 };
 
 const sdk = (config: IConfig): ILdapSDK => ({
-  login: async <T extends { [key: string]: string[] }>(logger: ILoggerWithTraceId, password: string, options?: ILdapOptions): Promise<Maybe<T>> => {
-    const log = applyFunctionName('login', logger);
+  login: async <T extends { [key: string]: string[] }>(logger: ILoggerWithTraceIdAndCorrelationId, password: string, options?: ILdapOptions): Promise<Maybe<T>> => {
+    const log = applyOperationName('login', logger);
     const client = await getClient(config.ldap, logger, {
       url: config.ldap.serverUrl,
       timeout: config?.ldap.loginTimeout,
@@ -74,8 +74,8 @@ const sdk = (config: IConfig): ILdapSDK => ({
       await unbind(config.ldap, logger, client.value);
     }
   },
-  search: async (logger: ILoggerWithTraceId, options): Promise<any> => {
-    const log = applyFunctionName('search', logger);
+  search: async (logger: ILoggerWithTraceIdAndCorrelationId, options): Promise<any> => {
+    const log = applyOperationName('search', logger);
     const client = await getClient(config.ldap, logger, {
       url: config.ldap.serverUrl,
       timeout: config.ldap.searchTimeout,

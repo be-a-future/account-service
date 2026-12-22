@@ -1,11 +1,11 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { serverMock } from 'ldap-mock';
 import ldap from 'ldapjs';
 import { bind, getClient, search, searchResult, unbind } from '../methods';
 import { clientMockSettings, optionsMock, user } from './mocks';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 describe('bind operation', () => {
   const clientOptions = { url: clientMockSettings.serverUrl, timeout: 1000, connectTimeout: 1000 };

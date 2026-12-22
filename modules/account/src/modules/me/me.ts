@@ -1,5 +1,5 @@
+import { applyOperationName } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { applyFunctionName } from '@falsy/logger';
 import { GraphQLError } from 'graphql';
 import { objectType, queryField } from 'nexus';
 import { IContext, IUser } from '../../interfaces';
@@ -20,7 +20,7 @@ const User = objectType({
 export const Me = queryField('me', {
   type: User,
   resolve: async (parent, args, context: IContext): Promise<IUser> => {
-    const logger = applyFunctionName('Me', context.loggerWithTraceId);
+    const logger = applyOperationName('Me', context.loggerWithTraceId);
 
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);

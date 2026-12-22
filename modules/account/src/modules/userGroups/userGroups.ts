@@ -1,5 +1,5 @@
+import { applyOperationName } from '@bafx/logger';
 import { isLeft, Optional } from '@bafx/utils';
-import { applyFunctionName } from '@falsy/logger';
 import { GraphQLError } from 'graphql';
 import { nonNull, queryField } from 'nexus';
 import { toAccountError } from '../accountError/tools';
@@ -17,7 +17,7 @@ export const UserGroupsQuery = queryField('userGroups', {
     postProcess: MemberOfPostProcessInput,
   },
   resolve: async (parent, args, context): Promise<IAccountError | IUserGroups> => {
-    const logger = applyFunctionName('user-groups', context.loggerWithTraceId);
+    const logger = applyOperationName('user-groups', context.loggerWithTraceId);
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);
       throw new GraphQLError(context.user.value.message, { extensions: { code: 'UNAUTHENTICATED' } });

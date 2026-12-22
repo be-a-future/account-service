@@ -1,5 +1,5 @@
+import { applyOperationName } from '@bafx/logger';
 import { isLeft, Optional, pipe } from '@bafx/utils';
-import { applyFunctionName } from '@falsy/logger';
 import { nonNull, queryField } from 'nexus';
 import { ILdapOptions } from '../../interfaces';
 import { toAccountError } from '../accountError/tools';
@@ -12,7 +12,7 @@ export const LoginQuery = queryField('login', {
   type: LoginResponse,
   args: { login: nonNull(LoginInput) },
   resolve: async (parent, args, context): Promise<IAccountError | ILoginResponse> => {
-    const logger = applyFunctionName('LoginQuery', context.loggerWithTraceId);
+    const logger = applyOperationName('LoginQuery', context.loggerWithTraceId);
 
     const options: Optional<ILdapOptions> = args.login.options
       ? {

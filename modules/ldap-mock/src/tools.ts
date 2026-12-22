@@ -1,7 +1,7 @@
 import { Either, either, isLeft, Left, Maybe, Optional, Right } from 'fputils';
 import fs from 'fs';
 import { InsufficientAccessRightsError, NoSuchObjectError } from 'ldapjs';
-import { ILogger, ILoggerWithTraceId } from '@falsy/logger';
+import { applyOperationName, ILogger, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { IServerConfig, IUser } from './interfaces';
 
 type Config = {
@@ -76,7 +76,7 @@ const parseConfig = ({ ldapUsers, usersConfigFile }: IServerConfig): Maybe<Input
 export const getUsersAndGroups = (config: IServerConfig): Config =>
   either(
     (error) => {
-      config.logger.info(undefined, 'getUsersAndGroups', `Failed to get users and groups from config file. Error: ${error.message}`);
+      applyOperationName('getUsersAndGroups', config.logger).info(`Failed to get users and groups from config file. Error: ${error.message}`);
       return {};
     },
     checkConfiguration,
@@ -116,15 +116,15 @@ export const findGroup = (groupName: string, groups?: IGroup[]): Optional<IGroup
 
 export const getGroup = (logger: ILogger, searchFilter: string, groups?: IGroup[]): Either<NoSuchObjectError, IGroupResult> => {
   const group = getGroupFromFilter(searchFilter);
-  logger.info(undefined, 'getGroup', `group search for group: "${group}"`);
+  applyOperationName('getGroup', logger).info(`group search for group: "${group}"`);
 
   const groupSearch = findGroup(group, groups);
   if (!groupSearch) {
-    logger.error(undefined, 'getGroup', `Group: "${group}" not found`, new NoSuchObjectError() as Error);
+    applyOperationName('getGroup', logger).error(`Group: "${group}" not found`, new NoSuchObjectError() as Error);
     return Left(new NoSuchObjectError());
   }
 
-  logger.info(undefined, 'getGroup', `Group ${groupSearch.name} successfully found`);
+  applyOperationName('getGroup', logger).info(`Group ${groupSearch.name} successfully found`);
   return Right(groupSearch);
 };
 
@@ -160,24 +160,24 @@ const lowerDnBit = (dnBit: string) => {
 
 export const lowercaseDn = (suffix: string) => suffix.split(',').map(lowerDnBit).join(', ');
 
-const bindUser = (binddn: BindDN, ADArgs: IServerConfig, logger: ILoggerWithTraceId, users?: IUser[]): Either<InsufficientAccessRightsError, void> => {
+const bindUser = (binddn: BindDN, ADArgs: IServerConfig, logger: ILoggerWithTraceIdAndCorrelationId, users?: IUser[]): Either<InsufficientAccessRightsError, void> => {
   if (binddn.equals(ADArgs.bindDN)) {
-    logger.info('bindUser', `Successfully bound from server config as ${ADArgs.bindDN}`);
+    applyOperationName('bindUser', logger).info(`Successfully bound from server config as ${ADArgs.bindDN}`);
     return Right(undefined);
   }
 
   const boundUser = users?.find((user) => user.distinguishedName && binddn.equals(user.distinguishedName));
   if (boundUser) {
-    logger.info('bindUser', `Successfully bound from users config as ${boundUser.distinguishedName}`);
+    applyOperationName('bindUser', logger).info(`Successfully bound from users config as ${boundUser.distinguishedName}`);
     return Right(undefined);
   }
 
   const error = new NoSuchObjectError('80090308: LdapErr: DSID-0C09030B, comment: AcceptSecurityContext error, data 525, v893');
-  logger.error('bindUser', `Failed to bind user, attempted: ${binddn.toString()}`, error as Error);
+  applyOperationName('bindUser', logger).error(`Failed to bind user, attempted: ${binddn.toString()}`, error as Error);
   return Left(error);
 };
 
-export const authorize = (config: IServerConfig, logger: ILoggerWithTraceId) => (req: any, _: any, next: any) => {
+export const authorize = (config: IServerConfig, logger: ILoggerWithTraceIdAndCorrelationId) => (req: any, _: any, next: any) => {
   const bindDN = req.connection.ldap.bindDN;
 
   const boundUser = bindUser(bindDN, config, logger, getUsersAndGroups(config)?.users);

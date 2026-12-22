@@ -12,13 +12,13 @@ describe('GraphQL HTTP transport', () => {
         headers: {
           Origin: 'http://localhost',
           'Access-Control-Request-Method': 'POST',
-          'Access-Control-Request-Headers': 'content-type,authorization',
+          'Access-Control-Request-Headers': 'content-type,authorization,x-trace-id,x-correlation-id',
         },
       });
       expect(response.status).toEqual(204);
       expect(response.headers.get('access-control-allow-origin')).toEqual('http://localhost');
       expect(response.headers.get('access-control-allow-credentials')).toEqual('true');
-      expect(response.headers.get('access-control-allow-headers')).toEqual('content-type,authorization');
+      expect(response.headers.get('access-control-allow-headers')).toEqual('content-type,authorization,x-trace-id,x-correlation-id');
     } finally {
       await close(app);
     }

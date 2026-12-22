@@ -1,11 +1,11 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { createServer, Socket } from 'net';
 import { config } from '../../../test/helpers';
 import { close, listen, unavailableLdapUrl } from '../../../test/ldapSockets';
 import sdk from '../sdk';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 describe('LDAP socket failures', () => {
   it('returns a connection error when the login server is unavailable', async () => {

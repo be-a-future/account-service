@@ -1,5 +1,5 @@
+import { applyOperationName } from '@bafx/logger';
 import { isLeft } from '@bafx/utils';
-import { applyFunctionName } from '@falsy/logger';
 import { GraphQLError } from 'graphql';
 import { nonNull, queryField } from 'nexus';
 import { Attributes, ILdapOptions } from '../../interfaces';
@@ -13,7 +13,7 @@ export const SearchQuery = queryField('search', {
   type: SearchResponse,
   args: { search: nonNull(SearchInput) },
   resolve: async (parent, args, context, info): Promise<IAccountError | { result: Attributes[] }> => {
-    const logger = applyFunctionName('SearchQuery', context.loggerWithTraceId);
+    const logger = applyOperationName('SearchQuery', context.loggerWithTraceId);
 
     if (isLeft(context.user)) {
       logger.error('Failed to authenticate', context.user.value);

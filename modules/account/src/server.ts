@@ -1,8 +1,7 @@
 import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { expressMiddleware } from '@as-integrations/express4';
-import { pipe } from '@bafx/utils';
-import { applyFunctionName, applyTraceId, getLogger } from '@falsy/logger';
+import { applyOperationName, applyTraceIdAndCorrelationId, generateTraceId, getLogger } from '@bafx/logger';
 import { createTerminus } from '@godaddy/terminus';
 import bodyParser from 'body-parser';
 import cookieParser from 'cookie-parser';
@@ -12,6 +11,7 @@ import http from 'http';
 import { setRefreshToken } from './apolloPlugins';
 import { IConfig, IContext } from './interfaces';
 import sdk from './ldap';
+import { getRequestLogger } from './logger';
 import { tokenUtils } from './modules/token';
 import { refreshToken } from './modules/token/refreshToken';
 import { schema } from './schema';
@@ -19,7 +19,7 @@ import { anonymize } from './utils';
 
 const server = async (config: IConfig): Promise<http.Server> => {
   const logger = getLogger(config.logger);
-  const log = pipe(logger, applyTraceId(undefined), applyFunctionName('index'));
+  const log = applyOperationName('index', applyTraceIdAndCorrelationId(generateTraceId(), generateTraceId(), logger));
   const app = express();
   const httpServer = http.createServer(app);
 
@@ -34,11 +34,6 @@ const server = async (config: IConfig): Promise<http.Server> => {
   if (config.allowedOriginsList) {
     app.use(cors(corsOptions));
   }
-
-  app.use((req, _, next) => {
-    log.debug(`Request ${req.method}: ${req.path}`);
-    next();
-  });
 
   if (config.refreshToken) {
     log.info('GET /refresh_token route enabled');
@@ -80,7 +75,8 @@ const server = async (config: IConfig): Promise<http.Server> => {
     cors(config.allowedOriginsList ? corsOptions : undefined),
     expressMiddleware(server, {
       context: async ({ req, res }): Promise<IContext> => {
-        const loggerWithTraceId = applyTraceId(req.get('X-Trace-Id'), logger);
+        const loggerWithTraceId = getRequestLogger(logger, req);
+        applyOperationName('request', loggerWithTraceId).debug(`Request ${req.method}: ${req.path}`);
         const token = tokenUtils();
 
         return {

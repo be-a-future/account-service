@@ -1,11 +1,11 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { Left, Right } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { Client, SearchEntry } from 'ldapjs';
 import { config } from '../../../test/helpers';
 import * as methods from '../methods';
 import sdk from '../sdk';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 const client = {} as Client;
 
 afterEach(() => jest.restoreAllMocks());

@@ -1,11 +1,11 @@
+import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { Either, find, isLeft, isRight, Left, map, Maybe, propEq, Right, toArray } from '@bafx/utils';
-import { applyFunctionName, ILoggerWithTraceId } from '@falsy/logger';
 import ldap, { Attribute, AttributeJson, Client, ClientOptions, SearchEntry, SearchOptions } from 'ldapjs';
 import { ILdapOptions } from '../interfaces';
 import { ILdapSDKConfig } from './interfaces';
 
-const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
-  const log = applyFunctionName('connect', logger);
+const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions): Promise<Either<Error, Client>> => {
+  const log = applyOperationName('connect', logger);
   return new Promise((resolve) => {
     log.debug(`Trying to create client with url: ${options.url}`);
     const client = ldap.createClient(options);
@@ -46,7 +46,7 @@ const connect = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, optio
   });
 };
 
-export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, options: ClientOptions): Promise<Either<Error, Client>> => {
+export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, options: ClientOptions): Promise<Either<Error, Client>> => {
   if (!Array.isArray(options.url)) {
     return connect(config, logger, options);
   }
@@ -63,20 +63,20 @@ export const getClient = async (config: ILdapSDKConfig, logger: ILoggerWithTrace
   return Left(new Error('No ldap client was available'));
 };
 
-export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
+export const bind = (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, client: Client, username: string, password: string): Promise<Either<Error, void>> =>
   new Promise((resolve) => {
     client.bind(username, password, (error) => {
       if (error) {
-        logger.error('bind', 'ldap bind', error);
+        applyOperationName('bind', logger).error('ldap bind', error);
         return resolve(Left(error));
       }
       resolve(Right(undefined));
     });
   });
 
-export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client): Promise<Maybe<void>> =>
+export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceIdAndCorrelationId, client: Client): Promise<Maybe<void>> =>
   new Promise((resolve) => {
-    const log = applyFunctionName('unbind', logger);
+    const log = applyOperationName('unbind', logger);
     log.debug('ldap unbinding');
 
     client.unbind((error) => {
@@ -90,9 +90,15 @@ export const unbind = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, clien
     });
   });
 
-export const search = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, base: string, options: SearchOptions): Promise<Either<Error, SearchEntry[]>> =>
+export const search = (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  client: Client,
+  base: string,
+  options: SearchOptions,
+): Promise<Either<Error, SearchEntry[]>> =>
   new Promise((resolve) => {
-    const log = applyFunctionName('search', logger);
+    const log = applyOperationName('search', logger);
 
     try {
       client.search(base, options, (error, result) => {
@@ -131,10 +137,15 @@ export const search = (config: ILdapSDKConfig, logger: ILoggerWithTraceId, clien
     }
   });
 
-export const bindAndSearch = async (config: ILdapSDKConfig, logger: ILoggerWithTraceId, client: Client, options: SearchOptions = {}): Promise<Either<Error, SearchEntry[]>> => {
+export const bindAndSearch = async (
+  config: ILdapSDKConfig,
+  logger: ILoggerWithTraceIdAndCorrelationId,
+  client: Client,
+  options: SearchOptions = {},
+): Promise<Either<Error, SearchEntry[]>> => {
   const bindResult = await bind(config, logger, client, config.bindDN, config.bindPassword);
   if (isLeft(bindResult)) {
-    logger.error('bindAndSearch', 'ldapService', bindResult.value);
+    applyOperationName('bindAndSearch', logger).error('ldapService', bindResult.value);
     return bindResult;
   }
 

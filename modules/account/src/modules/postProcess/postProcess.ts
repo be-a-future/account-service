@@ -1,4 +1,4 @@
-import { ILoggerWithTraceId } from '@falsy/logger';
+import { applyOperationName, ILoggerWithTraceIdAndCorrelationId } from '@bafx/logger';
 import { Attributes } from '../../interfaces';
 import { notEmpty } from '../../utils';
 import { IPostProcess } from './interfaces';
@@ -21,16 +21,16 @@ export const beautifyGroup = (group: string) => {
   return undefined;
 };
 
-export const getGroups = (logger: ILoggerWithTraceId, values: string[]): string[] => {
+export const getGroups = (logger: ILoggerWithTraceIdAndCorrelationId, values: string[]): string[] => {
   try {
     return values.map(beautifyGroup).filter(notEmpty);
   } catch (error) {
-    logger.error('getGroups', 'ldap get groups', error);
+    applyOperationName('getGroups', logger).error('ldap get groups', error);
     return [];
   }
 };
 
-export const doPostProcess = (logger: ILoggerWithTraceId, attributes: Attributes, postProcess: IPostProcess): Attributes => {
+export const doPostProcess = (logger: ILoggerWithTraceIdAndCorrelationId, attributes: Attributes, postProcess: IPostProcess): Attributes => {
   let result = attributes;
   if (postProcess?.memberOf && attributes.memberOf) {
     const { filter, beautify } = postProcess.memberOf;

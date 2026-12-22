@@ -1,4 +1,4 @@
-FROM node:24-bookworm AS builder
+FROM node:26-bookworm AS builder
 
 WORKDIR /app
 
@@ -9,10 +9,10 @@ COPY .yarn ./.yarn
 COPY ./modules/ldap-mock ./modules/ldap-mock
 COPY ./modules/account/package.json ./modules/account/package.json
 
-RUN yarn install --immutable
-RUN make ldap-mock
+RUN node .yarn/releases/yarn-3.2.3.cjs install --immutable
+RUN node .yarn/releases/yarn-3.2.3.cjs workspace ldap-mock build
 
-FROM node:24-alpine
+FROM node:26-alpine
 
 ENV NODE_ENV=production
 
@@ -26,7 +26,7 @@ COPY --from=builder /app/package.json /app/yarn.lock /app/.yarnrc.yml ./
 COPY --from=builder /app/modules/ldap-mock/package.json ./modules/ldap-mock/
 COPY --from=builder /app/modules/ldap-mock/lib/ ./modules/ldap-mock/lib/
 
-RUN yarn workspaces focus ldap-mock --production
-RUN yarn cache clean --all
+RUN node .yarn/releases/yarn-3.2.3.cjs workspaces focus ldap-mock --production
+RUN node .yarn/releases/yarn-3.2.3.cjs cache clean --all
 
 CMD [ "node", "/app/modules/ldap-mock/lib/server.js" ]

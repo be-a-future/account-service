@@ -1,11 +1,11 @@
+import { applyTraceIdAndCorrelationId, loggerMocked } from '@bafx/logger';
 import { Left, Right } from '@bafx/utils';
-import { applyTraceId, loggerMocked } from '@falsy/logger';
 import { EventEmitter } from 'events';
 import ldap, { Client } from 'ldapjs';
 import { getClient } from '../methods';
 import { clientMockSettings } from './mocks';
 
-const logger = applyTraceId('trace-id', loggerMocked);
+const logger = applyTraceIdAndCorrelationId('trace-id', 'correlation-id', loggerMocked);
 
 const mockClient = () => Object.assign(new EventEmitter(), { destroy: jest.fn(), unbind: jest.fn() });
 
